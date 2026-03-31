@@ -284,6 +284,9 @@ class PipelineSharedMixin:
     """Shards x using the provided partition_spec, but adds the "stage" mesh axis to the existing sharding at
     the specified dimension."""
     placeholder = None if self.config.shard_mode == ShardMode.EXPLICIT else P.UNCONSTRAINED
+    if x.ndim == 0 or dim >= x.ndim:
+      # Scalar or out-of-bounds dim (e.g. repeat_ids inside vmap over stage axis). No-op.
+      return x
     if physical_partition_spec is None:
       dims_mapping = [placeholder] * x.ndim
     else:
@@ -968,7 +971,6 @@ class CircularPipeline(PipelineBaseLinen):
   def gather_microbatch_inputs_vmap(self, xs, ids, ids_dim):
     """Slices out the specific sequence inputs (e.g., positions, segments) for the current microbatch."""
     xs = jnp.asarray(xs)  # Safe casting for non-JAX arrays
-    ndim = xs.ndim
 
     def _gather_one(x, i):
       idx = tuple(i if d == ids_dim else slice(None) for d in range(x.ndim))
@@ -1364,17 +1366,33 @@ class NNXPipelineBase(nnx.Module, PipelineSharedMixin):
     return jax.tree.map(get_spec, state, is_leaf=lambda x: isinstance(x, nnx.VariableState))
 
   def get_main_vmap_func_for_iterations(self):
+    """Returns main stage function vmapped by number of stages."""
+
     def func_to_vmap(graph, state, stages_inputs, stages_segment_ids, stages_positions, deterministic, model_mode):
       module = nnx.merge(graph, state)
       out = module(stages_inputs, stages_segment_ids, stages_positions, deterministic, model_mode)
       return out, nnx.state(module)
 
-    return nnx.vmap(
+    vmapped = nnx.vmap(
         func_to_vmap,
         in_axes=(None, 0, 0, 0, 0, None, None),
         out_axes=(0, 0),
         axis_name=self.spmd_axis_name,
     )
+
+    def wrapper(graph, state, stages_inputs, stages_segment_ids, stages_positions, deterministic, model_mode):
+      # Convert nnx.State to a pure dict before passing to nnx.vmap.
+      # When called inside jax.value_and_grad, Variable objects in `state` have
+      # _trace_state from the grad trace level. nnx.vmap's extract.to_tree checks
+      # _can_update (via _trace_state.is_valid()) and raises ValueError when the
+      # vmap trace level differs from when the Variable was created.
+      # A pure dict has no Variable objects, so extract.to_tree skips the trace
+      # check. nnx.merge(graph, pure_dict) inside func_to_vmap creates fresh
+      # Variables valid at the current vmap trace level.
+      pure_state = nnx.to_pure_dict(state)
+      return vmapped(graph, pure_state, stages_inputs, stages_segment_ids, stages_positions, deterministic, model_mode)
+
+    return wrapper
 
 
 class NNXPipeline(NNXPipelineBase):
@@ -1391,21 +1409,17 @@ class NNXPipeline(NNXPipelineBase):
     """Fetches the weights for the current repeat from the stages."""
     _, repeat_ids = self.get_microbatch_and_repeat_ids(loop_iteration)
 
-    def _gather_repeat(w_tree, rep_ids):
+    def _gather_repeat(w_tree, rep_id):
+      # w_tree: each leaf has (repeats, ...) shape — stages dim removed by outer vmap
+      # rep_id: scalar — this stage's repeat index
       def _gather_leaf(w):
         if w is None:
           return None
-        return self.vmap_parallel_gather(
-            w, repeat_ids=rep_ids, repeat_dim_in_weights=0, stages_dim_in_weights=1, physical_partition_spec=None
-        )
+        sliced = jax.lax.dynamic_slice_in_dim(w, rep_id, 1, axis=0)
+        return jnp.squeeze(sliced, axis=0)
 
       return jax.tree.map(_gather_leaf, w_tree)
 
-    if physical_partition_spec is None:
-      return jax.vmap(_gather_repeat, in_axes=(1, 0), out_axes=0)(weights, repeat_ids)
-
-    # Note: physical_partition_spec handling for vmap_parallel_gather might need more care
-    # if it's actually used. Currently it seems to be None in most cases.
     return jax.vmap(_gather_repeat, in_axes=(1, 0), out_axes=0)(weights, repeat_ids)
 
   def run_one_iteration(
@@ -1570,7 +1584,7 @@ class NNXPipeline(NNXPipelineBase):
       stacked_metrics = jax.tree.map(lambda *xs: jnp.stack(xs), *metrics_history) if metrics_history else layers_metrics
 
     final_layer_state = nnx.State.merge(layers_params, stacked_metrics, final_layer_mutables)
-    self.layers = nnx.merge(layers_graph, final_layer_state)
+    self.layers = nnx.merge(layers_graph, final_layer_state, copy=True)
 
     final_output = self.permute_output_micro_per_stage_dim(loop_state["state_io"])
     return jnp.reshape(
@@ -1635,18 +1649,6 @@ class NNXCircularPipeline(NNXPipelineBase):
       def _slice_leaf(w):
         if w is None:
           return None
-
-        # Check if we are in an abstract context (compilation) where concrete slicing fails.
-        is_abstract = isinstance(w, (jax.ShapeDtypeStruct, jax.core.Tracer))
-
-        if is_abstract:
-          # Manually calculate sliced and squeezed shape for abstract tracers
-          new_shape = list(w.shape)
-          # We are slicing 1 element out of axis=repeat_dim_in_weights and then squeezing it.
-          # This effectively just removes that dimension.
-          new_shape.pop(repeat_dim_in_weights)
-          return jax.ShapeDtypeStruct(tuple(new_shape), w.dtype)
-
         sliced = jax.lax.dynamic_slice_in_dim(w, rep_id, 1, axis=repeat_dim_in_weights)
         return jnp.squeeze(sliced, axis=repeat_dim_in_weights)
 
@@ -1740,7 +1742,12 @@ class NNXCircularPipeline(NNXPipelineBase):
     _, repeat_ids = self.get_microbatch_and_repeat_ids(loop_iteration)
     stage0_repeat_id = jnp.maximum(loop_iteration, 0) // self.config.num_pipeline_microbatches
 
-    if bsw_pps is not None:
+    # Only use shard_map when there are actual FSDP-sharded params (non-None specs).
+    # If all specs are None (no FSDP), fall through to the vmap path.
+    pps_leaves_for_check = jax.tree_util.tree_leaves(bsw_pps, is_leaf=lambda x: isinstance(x, (P, type(None))))
+    has_fsdp_params = any(leaf is not None for leaf in pps_leaves_for_check)
+
+    if bsw_pps is not None and has_fsdp_params:
 
       @jax.shard_map(mesh=self.mesh, in_specs=((bsw_pps, bsw_pps), P("stage")), out_specs=bsw_pps, check_vma=False)
       def select_weights_from_bsw(bsw_inner, repeat_id):

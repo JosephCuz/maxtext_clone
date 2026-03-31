@@ -196,6 +196,7 @@ class TrainCompile(unittest.TestCase):
             "global_parameter_scale=32",
             "per_device_batch_size=0.0625",
             "max_target_length=65536",
+            "attention=flash",  # Long seq requires flash; dot_product from decoupled config OOMs.
         )
     )
 
@@ -309,6 +310,7 @@ class TrainCompile(unittest.TestCase):
             "max_target_length=65536",
             "allow_split_physical_axes=true",
             "custom_mesh=hybrid_ring_64x4",
+            "attention=flash",  # Long seq requires flash; dot_product from decoupled config OOMs.
         )
     )
 

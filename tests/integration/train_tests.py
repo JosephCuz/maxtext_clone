@@ -57,6 +57,7 @@ class TrainTests(unittest.TestCase):
           "steps=2",
           "enable_checkpointing=False",
           "enable_goodput_recording=False",
+          "enable_tensorboard=False",
           rf"tokenizer_path={os.path.join(MAXTEXT_ASSETS_ROOT, 'tokenizers', 'tokenizer.llama2')}",
       ]
       + get_decoupled_parallelism_overrides(fsdp_parallelism=dev_count, as_argv=True),
@@ -68,6 +69,7 @@ class TrainTests(unittest.TestCase):
           "steps=2",
           "enable_checkpointing=False",
           "enable_goodput_recording=False",
+          "enable_tensorboard=False",
           "dataset_type=synthetic",
           rf"tokenizer_path={os.path.join(MAXTEXT_ASSETS_ROOT, 'tokenizers', 'tokenizer.llama2')}",
       ]
@@ -81,6 +83,7 @@ class TrainTests(unittest.TestCase):
           "steps=2",
           "enable_checkpointing=False",
           "enable_goodput_recording=False",
+          "enable_tensorboard=False",
           "per_device_batch_size=0.25",
           "ici_tensor_parallelism=4",
           rf"tokenizer_path={os.path.join(MAXTEXT_ASSETS_ROOT, 'tokenizers', 'tokenizer.llama2')}",
@@ -95,6 +98,7 @@ class TrainTests(unittest.TestCase):
           "steps=2",
           "ici_tensor_transpose_parallelism=4",
           "enable_goodput_recording=False",
+          "enable_tensorboard=False",
           rf"tokenizer_path={os.path.join(MAXTEXT_ASSETS_ROOT, 'tokenizers', 'tokenizer.llama2')}",
       ]
       + get_decoupled_parallelism_overrides(fsdp_parallelism=dev_count, as_argv=True),
@@ -108,6 +112,7 @@ class TrainTests(unittest.TestCase):
           "steps=2",
           "enable_checkpointing=False",
           "enable_goodput_recording=False",
+          "enable_tensorboard=False",
           rf"tokenizer_path={os.path.join(MAXTEXT_ASSETS_ROOT, 'tokenizers', 'tokenizer.llama2')}",
       ]
       + get_decoupled_parallelism_overrides(fsdp_parallelism=dev_count, as_argv=True),
@@ -121,6 +126,7 @@ class TrainTests(unittest.TestCase):
           "steps=2",
           "enable_checkpointing=False",
           "enable_goodput_recording=False",
+          "enable_tensorboard=False",
           rf"tokenizer_path={os.path.join(MAXTEXT_ASSETS_ROOT, 'tokenizers', 'tokenizer.llama2')}",
       ]
       + get_decoupled_parallelism_overrides(fsdp_parallelism=dev_count, as_argv=True),
@@ -134,6 +140,7 @@ class TrainTests(unittest.TestCase):
           "steps=2",
           "enable_checkpointing=False",
           "enable_goodput_recording=False",
+          "enable_tensorboard=False",
           rf"tokenizer_path={os.path.join(MAXTEXT_ASSETS_ROOT, 'tokenizers', 'tokenizer.llama2')}",
       ]
       + get_decoupled_parallelism_overrides(fsdp_parallelism=dev_count, as_argv=True),
@@ -147,6 +154,7 @@ class TrainTests(unittest.TestCase):
           "steps=2",
           "enable_checkpointing=False",
           "enable_goodput_recording=False",
+          "enable_tensorboard=False",
           rf"tokenizer_path={os.path.join(MAXTEXT_ASSETS_ROOT, 'tokenizers', 'tokenizer.llama2')}",
       ]
       + get_decoupled_parallelism_overrides(fsdp_parallelism=dev_count, as_argv=True),
@@ -160,6 +168,7 @@ class TrainTests(unittest.TestCase):
           "steps=2",
           "enable_checkpointing=False",
           "enable_goodput_recording=False",
+          "enable_tensorboard=False",
           rf"tokenizer_path={os.path.join(MAXTEXT_ASSETS_ROOT, 'tokenizers', 'tokenizer.llama2')}",
       ]
       + get_decoupled_parallelism_overrides(fsdp_parallelism=dev_count, as_argv=True),
@@ -173,6 +182,7 @@ class TrainTests(unittest.TestCase):
           "steps=2",
           "enable_checkpointing=False",
           "enable_goodput_recording=False",
+          "enable_tensorboard=False",
           rf"tokenizer_path={os.path.join(MAXTEXT_ASSETS_ROOT, 'tokenizers', 'tokenizer.llama2')}",
       ]
       + get_decoupled_parallelism_overrides(fsdp_parallelism=dev_count, as_argv=True),
@@ -185,6 +195,7 @@ class TrainTests(unittest.TestCase):
           "steps=2",
           "enable_checkpointing=False",
           "enable_goodput_recording=False",
+          "enable_tensorboard=False",
           "max_target_length=128",
           "per_device_batch_size=1",
           "dropout_rate=0.02",
@@ -199,6 +210,7 @@ class TrainTests(unittest.TestCase):
           "steps=2",
           "enable_checkpointing=False",
           "enable_goodput_recording=False",
+          "enable_tensorboard=False",
           "dataset_type=hf",
           "hf_path=parquet",
           f"hf_train_files={dataset_path}/hf/c4/c4-train-00000-of-01637.parquet",
@@ -336,6 +348,7 @@ class TrainTests(unittest.TestCase):
         "steps=2",
         "enable_checkpointing=False",
         "enable_goodput_recording=False",
+        "enable_tensorboard=False",
         "attention=cudnn_flash_te",
         "packing=False",
         rf"tokenizer_path={os.path.join(MAXTEXT_ASSETS_ROOT, 'tokenizers', 'tokenizer.llama2')}",
@@ -356,6 +369,7 @@ class TrainTests(unittest.TestCase):
         "steps=10",
         "enable_checkpointing=False",
         "enable_goodput_recording=False",
+        "enable_tensorboard=False",
         "attention=cudnn_flash_te",
         "ici_fsdp_parallelism=-1",
         "ici_context_parallelism=2",
@@ -394,6 +408,7 @@ class TrainTests(unittest.TestCase):
         "steps=10",
         "enable_checkpointing=False",
         "enable_goodput_recording=False",
+        "enable_tensorboard=False",
         "attention=cudnn_flash_te",
         "ici_fsdp_parallelism=-1",
         "ici_tensor_parallelism=2",
@@ -430,6 +445,7 @@ class TrainTests(unittest.TestCase):
         "dataset_type=synthetic",
         "enable_checkpointing=False",
         "enable_goodput_recording=False",
+        "enable_tensorboard=False",
         rf"tokenizer_path={os.path.join(MAXTEXT_ASSETS_ROOT, 'tokenizers', 'tokenizer.llama2')}",
     ]
     train_main(optimizer_offload + get_decoupled_parallelism_overrides(fsdp_parallelism=self.dev_count, as_argv=True))
@@ -451,6 +467,7 @@ class TrainTests(unittest.TestCase):
         "dataset_type=synthetic",
         "enable_checkpointing=False",
         "enable_goodput_recording=False",
+        "enable_tensorboard=False",
         rf"tokenizer_path={os.path.join(MAXTEXT_ASSETS_ROOT, 'tokenizers', 'tokenizer.llama2')}",
     ]
     train_main(parameter_offload + get_decoupled_parallelism_overrides(fsdp_parallelism=self.dev_count, as_argv=True))
@@ -469,6 +486,7 @@ class TrainTests(unittest.TestCase):
         "steps=2",
         "enable_checkpointing=False",
         "enable_goodput_recording=False",
+        "enable_tensorboard=False",
         "attention=cudnn_flash_jax",
         "packing=False",
         "shardy=False",  # The cudnn kernel is not compatible with shardy, see (b/425746362).
@@ -492,6 +510,7 @@ class TrainTests(unittest.TestCase):
         "steps=10",
         "enable_checkpointing=False",
         "enable_goodput_recording=False",
+        "enable_tensorboard=False",
         "dataset_type=synthetic",
         "remat_policy=minimal",
         "max_target_length=8192",
@@ -523,6 +542,7 @@ class TrainTests(unittest.TestCase):
         "steps=10",
         "enable_checkpointing=False",
         "enable_goodput_recording=False",
+        "enable_tensorboard=False",
         "dataset_type=synthetic",
         "attention=cudnn_flash_te",
         "remat_policy=minimal",
@@ -562,6 +582,7 @@ class TrainTests(unittest.TestCase):
         "steps=10",
         "enable_checkpointing=False",
         "enable_goodput_recording=False",
+        "enable_tensorboard=False",
         "attention=cudnn_flash_te",
         "ici_fsdp_parallelism=-1",
         "packing=True",
@@ -586,6 +607,7 @@ class TrainTests(unittest.TestCase):
         "steps=10",
         "enable_checkpointing=False",
         "enable_goodput_recording=False",
+        "enable_tensorboard=False",
         "attention=cudnn_flash_te",
         "ici_fsdp_parallelism=-1",
         "ici_context_parallelism=2",

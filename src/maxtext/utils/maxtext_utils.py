@@ -29,10 +29,9 @@ import numpy as np
 
 import jax
 import jax.numpy as jnp
-from jax.sharding import AxisType, Mesh, NamedSharding, PartitionSpec
+from jax.sharding import AxisType, Mesh, NamedSharding, PartitionSpec as P
 from jax.experimental import mesh_utils
 from jax.experimental.serialize_executable import deserialize_and_load
-from jax.sharding import PartitionSpec as P
 
 import optax
 import orbax.checkpoint.experimental.emergency.checkpoint_manager as emergency_checkpoint_manager
@@ -1358,7 +1357,7 @@ def get_nnx_named_sharding_with_scan_axis(abs_var_state: nnx.State, mesh) -> nnx
     metadata = v.get_metadata()
     out_sharding = metadata.get("out_sharding") or metadata.get("sharding_names") or metadata.get("sharding")
     if not out_sharding:
-      pspec = PartitionSpec()
+      pspec = P()
     else:
       # Insert the scan axis for parameters created by _create_scanned_layers.
       # _add_scan_metadata stores the axis name in nnx.PARTITION_NAME and the
@@ -1382,9 +1381,9 @@ def get_nnx_named_sharding_with_scan_axis(abs_var_state: nnx.State, mesh) -> nnx
       local_rules = metadata.get("sharding_rules", ())
       if context_rules or local_rules:
         rules = composite_rules(context_rules, local_rules)
-        pspec = PartitionSpec(*from_sharding_rules(out_sharding, rules))
+        pspec = P(*from_sharding_rules(out_sharding, rules))
       else:
-        pspec = PartitionSpec(*out_sharding)
+        pspec = P(*out_sharding)
     return v.replace(NamedSharding(mesh, pspec))
 
   return jax.tree.map(_make_named_sharding, abs_var_state, is_leaf=lambda x: isinstance(x, nnx.Variable))

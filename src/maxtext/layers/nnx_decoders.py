@@ -303,6 +303,7 @@ class NNXScannedPipelineStage(nnx.Module):
       layer = nnx.merge(graphdef, current_params, current_state)
       layer_out = layer(carry, decoder_segment_ids, decoder_positions, deterministic, model_mode, **kwargs)
       new_carry = layer_out[0] if isinstance(layer_out, tuple) else layer_out
+      nnx.pop(layer, nnx.Intermediate)
       return new_carry, nnx.state(layer)
 
     final_carry, scanned_state = jax.lax.scan(layer_fn, inputs, (params, state))
@@ -534,6 +535,8 @@ class NNXDecoder(nnx.Module):
       self, decoder_layer_class, length: int, metadata_axis_name: str, rngs: nnx.Rngs, **layer_kwargs
   ):
     """Creates a VMapped stack of layers, forcing parameter init for Compact modules."""
+    if length == 0:
+      return nnx.List([])
 
     def create_layer_fn(rng):
       return decoder_layer_class(
@@ -566,13 +569,17 @@ class NNXDecoder(nnx.Module):
       out = merged_layer(y_in, **kwargs)
       return out, nnx.state(merged_layer)
 
-    checkpointed_fn = jax.checkpoint(pure_layer_fn, policy=policy, prevent_cse=prevent_cse)
-    out, new_state = checkpointed_fn(state, y)
+    if not self._uses_linen_fp8_ops():
+      pure_layer_fn = jax.checkpoint(pure_layer_fn, policy=policy, prevent_cse=prevent_cse)
+    out, new_state = pure_layer_fn(state, y)
     nnx.update(layer, new_state)
     return out
 
   def _apply_layers_sequentially(self, layers, x_in, *args, length: int, **kwargs):
     """Runs the layer stack using nnx.scan."""
+    if length == 0:
+      _, empty_state = nnx.split(layers)
+      return x_in, empty_state
     policy = self.get_remat_policy()
     prevent_cse = maxtext_utils.should_prevent_cse_in_remat(self.config)
     graphdef, params, state = nnx.split(
@@ -608,7 +615,25 @@ class NNXDecoder(nnx.Module):
       # Run the layer (Filter kwargs if using the solution from previous turn)
       layer_out = layer(carry, *args, **valid_kwargs)
       new_carry = layer_out[0] if isinstance(layer_out, tuple) else layer_out
-      return new_carry, nnx.state(layer)
+      nnx.pop(layer, nnx.Intermediate)
+      new_current_state = nnx.state(layer)
+      return new_carry, new_current_state
+
+    if self._uses_linen_fp8_ops():
+      # jax.lax.scan is incompatible with Linen fp8 ops: put_variable in setup() stores
+      # scan-level tracers as Python attributes on the Linen module, causing a tracer leak
+      # across the scan boundary. Fall back to a Python loop instead.
+      x = x_in
+      for i in range(length):
+        params_i = jax.tree.map(lambda p, _i=i: p[_i], params)
+        state_i = jax.tree.map(lambda s, _i=i: s[_i], state)
+        layer = nnx.merge(graphdef, params_i, state_i)
+        layer_out = layer(x, *args, **valid_kwargs)
+        x = layer_out[0] if isinstance(layer_out, tuple) else layer_out
+        nnx.pop(layer, nnx.Intermediate)
+      if scan_axis != 0:
+        params = jax.tree.map(lambda p: jnp.moveaxis(p, 0, scan_axis), params)
+      return x, nnx.State.merge(params, state)
 
     layer_fn = jax.checkpoint(layer_fn, policy=policy, prevent_cse=prevent_cse)
     final_carry, scanned_state = jax.lax.scan(layer_fn, x_in, (params, state))
@@ -672,7 +697,8 @@ class NNXDecoder(nnx.Module):
         layer_out = layer(y, *layer_args, **valid_kwargs)
         y = layer_out[0] if isinstance(layer_out, tuple) else layer_out
 
-        _, new_eng_mutables = nnx.split(layer, nnx.Param, ...)
+        nnx.pop(layer, nnx.Intermediate)
+        _, _, new_eng_mutables = nnx.split(layer, nnx.Param, ...)
         new_eng_mutables = jax.tree.map(lambda x: jnp.expand_dims(x, axis=0), new_eng_mutables)
         updated_mutables_chunks.append(new_eng_mutables)
         current_idx += 1
@@ -698,10 +724,12 @@ class NNXDecoder(nnx.Module):
           l = nnx.merge(graphdef, curr_p, curr_m)
           l_out = l(carry, *layer_args, **valid_kwargs)
           n_carry = l_out[0] if isinstance(l_out, tuple) else l_out
-          _, n_mut = nnx.split(l, nnx.Param, ...)
+          nnx.pop(l, nnx.Intermediate)
+          _, _, n_mut = nnx.split(l, nnx.Param, ...)
           return n_carry, n_mut
 
-        layer_fn = jax.checkpoint(layer_fn, policy=policy, prevent_cse=prevent_cse)
+        if not self._uses_linen_fp8_ops():
+          layer_fn = jax.checkpoint(layer_fn, policy=policy, prevent_cse=prevent_cse)
         y, new_chunk_mutables = jax.lax.scan(layer_fn, y, (chunk_params, chunk_mutables))
         updated_mutables_chunks.append(new_chunk_mutables)
         current_idx = next_boundary
@@ -742,7 +770,11 @@ class NNXDecoder(nnx.Module):
       out_y, out_kv = merged_layer(y_in, *layer_args, kv_cache=kv_in, **dynamic_kwargs)
       return out_y, out_kv, nnx.state(merged_layer)
 
-    checkpointed_fn = jax.checkpoint(pure_layer_fn, policy=policy, prevent_cse=prevent_cse)
+    checkpointed_fn = (
+        pure_layer_fn
+        if self._uses_linen_fp8_ops()
+        else jax.checkpoint(pure_layer_fn, policy=policy, prevent_cse=prevent_cse)
+    )
 
     for lyr in range(num_layers):
       attr_name = f"{base_name}_{lyr}"
@@ -921,6 +953,10 @@ class NNXDecoder(nnx.Module):
         assert cfg.remat_policy == "full", "Remat policy needs to be on list of remat policies"
     return policy
 
+  def _uses_linen_fp8_ops(self) -> bool:
+    """Returns True if the quantization mode uses Linen fp8 ops incompatible with jax.checkpoint."""
+    return self.config.quantization in ("fp8_gpu", "fp8_nanoo")
+
   def get_norm_layer(self, num_features: int, rngs: nnx.Rngs):
     """Helper to retrieve the correct normalization layer class based on config, partially applied with common arguments."""
     if self.config.decoder_block in (
@@ -1072,9 +1108,17 @@ class NNXDecoder(nnx.Module):
       audio_embeddings: None | jnp.ndarray = None,
       audio_masks: None | jnp.ndarray = None,
       deepstack_visual_embeds: None | list[jnp.ndarray] = None,
+      multimodal_input=None,
   ):
     cfg = self.config
     assert decoder_input_tokens.ndim == 2  # [batch, len]
+
+    if multimodal_input is not None:
+      image_embeddings = multimodal_input.image_embeddings
+      bidirectional_mask = multimodal_input.bidirectional_mask
+      image_masks = multimodal_input.image_masks
+      audio_embeddings = multimodal_input.audio_embeddings
+      audio_masks = multimodal_input.audio_masks
 
     # [batch, length] -> [batch, length, emb_dim]
     y = self._apply_embedding(
@@ -1119,12 +1163,20 @@ class NNXDecoder(nnx.Module):
           if cfg.scan_layers:
             if cfg.engram_layers:
               y, self.dense_layers = self._apply_interleaved_scanned_layers(
-                  self.dense_layers, y, layer_args, layer_kwargs,
-                  start_idx=0, end_idx=cfg.first_num_dense_layers,
-                  engram_indices=cfg.engram_layers, decoder_input_tokens=decoder_input_tokens,
+                  self.dense_layers,
+                  y,
+                  layer_args,
+                  layer_kwargs,
+                  start_idx=0,
+                  end_idx=cfg.first_num_dense_layers,
+                  engram_indices=cfg.engram_layers,
+                  decoder_input_tokens=decoder_input_tokens,
               )
               y, self.moe_layer = self._apply_interleaved_scanned_layers(
-                  self.moe_layer, y, layer_args, layer_kwargs,
+                  self.moe_layer,
+                  y,
+                  layer_args,
+                  layer_kwargs,
                   start_idx=0,
                   end_idx=(cfg.num_decoder_layers - cfg.first_num_dense_layers),
                   engram_indices=[e - cfg.first_num_dense_layers for e in cfg.engram_layers],
@@ -1141,7 +1193,12 @@ class NNXDecoder(nnx.Module):
               if cfg.use_batch_split_schedule:
                 mock_params = self._build_linen_params(self.moe_layer)
                 y = deepseek_batchsplit.scan_batch_split_layers(
-                    y, mock_params, decoder_positions, mesh=self.mesh, cfg=cfg, num_layers=num_moe,
+                    y,
+                    mock_params,
+                    decoder_positions,
+                    mesh=self.mesh,
+                    cfg=cfg,
+                    num_layers=num_moe,
                 )
               elif hasattr(self, "moe_layers_outside_pipeline"):
                 num_moe_outside = (cfg.num_decoder_layers - cfg.first_num_dense_layers) - cfg.pipeline_parallel_layers
@@ -1223,7 +1280,6 @@ class NNXDecoder(nnx.Module):
                   decoder_input_tokens=decoder_input_tokens,
               )
 
-
     else:
       # Non-Pipeline Run
       if cfg.scan_layers:
@@ -1265,12 +1321,9 @@ class NNXDecoder(nnx.Module):
                   y,
                   raw_weights,
                   decoder_positions,
-                  decoder_segment_ids,
-                  model_mode=model_mode,
                   mesh=self.mesh,
-                  quant=self.quant,
                   cfg=cfg,
-                  policy=self.get_remat_policy(),
+                  num_layers=num_moe,
               )
             else:
               y, new_state = self._apply_layers_sequentially(
