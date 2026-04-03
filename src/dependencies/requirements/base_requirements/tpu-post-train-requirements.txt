@@ -1,0 +1,8 @@
+-r requirements.txt
+google-metrax
+importlib_resources
+ipykernel
+kagglehub
+papermill
+perfetto
+torch

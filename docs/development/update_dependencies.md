@@ -36,7 +36,7 @@ To update dependencies, you will follow these general steps:
 1. **Modify base requirements**: Update the desired dependencies in
    `src/dependencies/requirements/base_requirements/requirements.txt` or the hardware-specific pre-training files
    (`src/dependencies/requirements/base_requirements/tpu-requirements.txt`,
-   `src/dependencies/requirements/base_requirements/cuda12-requirements.txt`).
+   `src/dependencies/requirements/base_requirements/cuda12-requirements.txt`) or the post-training files (`src/dependencies/requirements/base_requirements/tpu-post-train-requirements.txt`).
 2. **Find the JAX build commit hash**: The dependency generation process is
    pinned to a specific nightly build of JAX. You need to find the commit hash
    for the desired JAX build.
@@ -66,7 +66,7 @@ if you want to build `seed-env` from source.
 
 ## Step 1: Modify base requirements
 
-Update the desired dependencies in `src/dependencies/requirements/base_requirements/requirements.txt` or the hardware-specific pre-training files (`src/dependencies/requirements/base_requirements/tpu-requirements.txt`, `src/dependencies/requirements/base_requirements/cuda12-requirements.txt`).
+Update the desired dependencies in `src/dependencies/requirements/base_requirements/requirements.txt` or the hardware-specific pre-training files (`src/dependencies/requirements/base_requirements/tpu-requirements.txt`, `src/dependencies/requirements/base_requirements/cuda12-requirements.txt`) or the post-training files (`src/dependencies/requirements/base_requirements/tpu-post-train-requirements.txt`).
 
 ## Step 2: Find the JAX build commit hash
 
@@ -96,6 +96,24 @@ seed-env \
 # Copy generated requirements to src/dependencies/requirements/generated_requirements
 mv generated_tpu_artifacts/tpu-requirements.txt \
   src/dependencies/requirements/generated_requirements/tpu-requirements.txt
+```
+
+### TPU Post-Training
+
+If you have made changes to the post-training dependencies in `src/dependencies/requirements/base_requirements/tpu-post-train-requirements.txt`, you need to regenerate the pinned post-training requirements in `generated_requirements/` directory. Run the following command, replacing `<jax-build-commit-hash>` with the hash you copied in the previous step:
+
+```bash
+seed-env \
+  --local-requirements=src/dependencies/requirements/base_requirements/tpu-post-train-requirements.txt \
+  --host-name=MaxText \
+  --seed-commit=<jax-build-commit-hash> \
+  --python-version=3.12 \
+  --requirements-txt=tpu-post-train-requirements.txt \
+  --output-dir=generated_tpu_post_train_artifacts
+
+# Copy generated requirements to src/dependencies/requirements/generated_requirements
+mv generated_tpu_post_train_artifacts/tpu-post-train-requirements.txt \
+  src/dependencies/requirements/generated_requirements/tpu-post-train-requirements.txt
 ```
 
 ### GPU Pre-Training
