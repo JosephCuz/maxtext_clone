@@ -61,6 +61,12 @@ class FakeManager:
     self.active_slice_indices = set()
     self.elastic_retry_called = False
     self.elastic_retry_kwargs = {}
+    self.all_slice_indices = set()
+    class FakeEvent:
+      def __init__(self): self.is_set_val = False
+      def is_set(self): return self.is_set_val
+      def set(self): self.is_set_val = True
+    self.new_slice_event = FakeEvent()
 
   def elastic_retry(self, **kwargs):
     self.elastic_retry_called = True
@@ -92,16 +98,21 @@ class FakeJax:
 
   def __init__(self):
     self.devices_list = []
+    self.proc_count = 1
 
   def devices(self, *args, **kwargs):
     return self.devices_list
+
+  def process_count(self):
+    return self.proc_count
 
 
 class FakeDevice:
   """Fake Device object."""
 
-  def __init__(self, slice_index=0):
+  def __init__(self, slice_index=0, process_index=0):
     self.slice_index = slice_index
+    self.process_index = process_index
 
 
 class FakeConfig:
@@ -112,6 +123,14 @@ class FakeConfig:
     self.checkpoint_dir = "gs://test_bucket/checkpoints"
     self.elastic_max_retries = 3
     self.elastic_timeout_seconds = 100
+    self.global_batch_size_to_load = 64
+    self.per_device_batch_size = 4
+    self.elastic_min_slice_count = 1
+
+
+class ScaleUpSignalError(Exception):
+  """Fake ScaleUpSignalError."""
+  pass
 
 
 @pytest.mark.cpu_only
@@ -126,6 +145,7 @@ class ElasticUtilsTest(unittest.TestCase):
     self.original_gcs_utils = elastic_utils.gcs_utils
     self.original_max_logging = elastic_utils.max_logging
     self.original_manager_class = pathwaysutils.elastic.manager.Manager
+    self.original_scale_up_signal_error = getattr(pathwaysutils.elastic.manager, "ScaleUpSignalError", None)
 
     # Initialize fakes
     self.fake_gcs_utils = FakeGcsUtils()
@@ -142,6 +162,7 @@ class ElasticUtilsTest(unittest.TestCase):
 
     # Hook up pathwaysutils.elastic.manager.Manager to return our fake_manager
     pathwaysutils.elastic.manager.Manager = lambda *args, **kwargs: self.fake_manager
+    pathwaysutils.elastic.manager.ScaleUpSignalError = ScaleUpSignalError
 
     # Reset global state for testing
     elastic_utils.elastic_manager = None
@@ -153,6 +174,7 @@ class ElasticUtilsTest(unittest.TestCase):
     elastic_utils.gcs_utils = self.original_gcs_utils
     elastic_utils.max_logging = self.original_max_logging
     pathwaysutils.elastic.manager.Manager = self.original_manager_class
+    pathwaysutils.elastic.manager.ScaleUpSignalError = self.original_scale_up_signal_error
     super().tearDown()
 
   def test_elastic_enabled(self):
@@ -246,6 +268,102 @@ class ElasticUtilsTest(unittest.TestCase):
     chained_fn = elastic_utils.chain_callbacks(fn1, fn2)
     chained_fn()
     self.assertEqual(call_order, [1, 2])
+
+  def test_get_local_batch_size_elastic(self):
+    """Tests get_local_batch_size with elastic enabled."""
+    config = FakeConfig()
+    config.elastic_enabled = True
+    config.per_device_batch_size = 4
+    
+    device0 = FakeDevice(slice_index=0, process_index=0)
+    self.fake_jax.devices_list = [device0]
+    self.fake_manager.all_slice_indices = {0}
+    
+    batch_size = elastic_utils.get_local_batch_size(config)
+    self.assertEqual(batch_size, 4)
+
+  def test_get_local_batch_size_non_elastic(self):
+    """Tests get_local_batch_size with elastic disabled."""
+    config = FakeConfig()
+    config.elastic_enabled = False
+    config.global_batch_size_to_load = 64
+    self.fake_jax.proc_count = 2
+    
+    batch_size = elastic_utils.get_local_batch_size(config)
+    self.assertEqual(batch_size, 32)
+
+  def test_live_slice_indices(self):
+    """Tests live_slice_indices."""
+    self.fake_pathwaysutils.is_pathways_used = False
+    device0 = FakeDevice(slice_index=0)
+    device1 = FakeDevice(slice_index=1)
+    self.fake_jax.devices_list = [device0, device1]
+    
+    indices = elastic_utils.live_slice_indices()
+    self.assertEqual(indices, {0, 1})
+
+  def test_list_all_devices_pathways(self):
+    """Tests list_all_devices when pathways is used."""
+    self.fake_pathwaysutils.is_pathways_used = True
+    device0 = FakeDevice(slice_index=0)
+    device1 = FakeDevice(slice_index=1)
+    self.fake_jax.devices_list = [device0, device1]
+    self.fake_manager.all_slice_indices = {0}
+    
+    devices = elastic_utils.list_all_devices()
+    self.assertEqual(devices, [device0])
+
+  def test_get_devices_per_host(self):
+    """Tests get_devices_per_host."""
+    device0 = FakeDevice(slice_index=0, process_index=0)
+    device1 = FakeDevice(slice_index=0, process_index=1)
+    device2 = FakeDevice(slice_index=0, process_index=0)
+    self.fake_jax.devices_list = [device0, device1, device2]
+    self.fake_manager.all_slice_indices = {0}
+    
+    count = elastic_utils.get_devices_per_host()
+    self.assertEqual(count, 2)
+
+  def test_wait_for_checkpoint_on_scale_up(self):
+    """Tests wait_for_checkpoint_on_scale_up raises error."""
+    config = FakeConfig()
+    config.elastic_enabled = True
+    
+    class FakeCheckpointManager:
+      def __init__(self): self.wait_called = False
+      def wait_until_finished(self): self.wait_called = True
+      
+    cm = FakeCheckpointManager()
+    
+    elastic_utils.elastic_manager = self.fake_manager
+    self.fake_manager.new_slice_event.set()
+    
+    with self.assertRaises(ScaleUpSignalError):
+      elastic_utils.wait_for_checkpoint_on_scale_up(config, cm)
+      
+    self.assertTrue(cm.wait_called)
+
+  def test_maybe_watchdog_enabled(self):
+    """Tests maybe_watchdog when enabled."""
+    config = FakeConfig()
+    config.elastic_enabled = True
+    self.fake_pathwaysutils.is_pathways_used = True
+    
+    class FakeWatchdog:
+      def __init__(self): self.entered = False
+      def __enter__(self): self.entered = True; return self
+      def __exit__(self, *args): pass
+
+    fake_w = FakeWatchdog()
+    original_watchdog = pathwaysutils.debug.watchdog.watchdog
+    pathwaysutils.debug.watchdog.watchdog = lambda *args, **kwargs: fake_w
+
+    try:
+      with elastic_utils.maybe_watchdog(config.elastic_enabled, "test"):
+        pass
+      self.assertTrue(fake_w.entered)
+    finally:
+      pathwaysutils.debug.watchdog.watchdog = original_watchdog
 
 
 if __name__ == "__main__":
