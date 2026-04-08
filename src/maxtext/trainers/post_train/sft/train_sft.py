@@ -50,6 +50,8 @@ from orbax import checkpoint as ocp
 from tunix.sft import metrics_logger, peft_trainer, profiler
 
 from maxtext.configs import pyconfig
+from maxtext.integration.tunix.logger_backend import MaxTextLoggingBackend
+from maxtext.common import metric_logger as mt_metrics
 from maxtext.trainers.pre_train.train import loss_fn
 from maxtext.common.goodput import (
     GoodputEvent,
@@ -66,13 +68,15 @@ from maxtext.utils import max_utils
 from maxtext.utils import max_logging
 from maxtext.utils import maxtext_utils
 from maxtext.utils import model_creation_utils
+from maxtext.input_pipeline.input_pipeline_interface import create_data_iterator
 
 
-def get_tunix_config(mt_config):
+def get_tunix_config(mt_config, custom_backends=None):
   """Gets the Tunix training configurations from the MaxText config.
 
   Args:
     mt_config: MaxText config.
+    custom_backends: Optional list of backend factory functions.
 
   Returns:
     A Tunix `TrainingConfig` object.
@@ -84,7 +88,14 @@ def get_tunix_config(mt_config):
   )
 
   # Metrics configurations
-  metrics_logging_options = metrics_logger.MetricsLoggerOptions(log_dir=mt_config.tensorboard_dir)
+  backend_kwargs = {}
+  if custom_backends:
+    backend_kwargs["custom_backend"] = custom_backends
+
+  metrics_logging_options = metrics_logger.MetricsLoggerOptions(
+      log_dir=mt_config.tensorboard_dir,
+      backend_kwargs=backend_kwargs,
+  )
 
   # Profiler configurations
   profiler_options = None
@@ -143,11 +154,17 @@ def use_maxtext_loss_function(trainer, mt_config):
 
 def setup_trainer_state(mt_config, goodput_recorder=None):
   """Set up prerequisites for training loop."""
-  tunix_config = get_tunix_config(mt_config)
+  learning_rate_schedule = maxtext_utils.create_learning_rate_schedule(mt_config)
+  mt_logger = mt_metrics.MetricLogger(mt_config, learning_rate_schedule)
+
+  # Create a factory for the custom MaxText backend
+  def maxtext_backend_factory():
+    return MaxTextLoggingBackend(mt_logger)
+
+  tunix_config = get_tunix_config(mt_config, custom_backends=[maxtext_backend_factory])
 
   with maybe_record_goodput(goodput_recorder, GoodputEvent.TPU_INIT):
     model, mesh = model_creation_utils.create_nnx_model(mt_config)
-    learning_rate_schedule = maxtext_utils.create_learning_rate_schedule(mt_config)
     # pass in model for muon
     optimizer = optimizers.get_optimizer(mt_config, learning_rate_schedule, model)
 
@@ -159,7 +176,14 @@ def setup_trainer_state(mt_config, goodput_recorder=None):
 
   with maybe_record_goodput(goodput_recorder, GoodputEvent.TRAINING_PREPARATION):
     training_hooks = hooks.SFTTrainingHooks(mt_config, mesh, learning_rate_schedule, goodput_recorder)
+    # Give the hook the same logger so it can record total_weights or other engine stats
+    training_hooks.with_metric_logger(mt_logger)
+
     data_hooks = hooks.SFTDataHooks(mt_config, mesh, goodput_recorder)
+    # Initialize data iterators
+    train_iterator, eval_iterator = create_data_iterator(mt_config, mesh)
+    data_hooks.with_train_data_iterator(train_iterator)
+    data_hooks.with_eval_data_iterator(eval_iterator)
 
     trainer = peft_trainer.PeftTrainer(model, optimizer, tunix_config)
     trainer.with_training_hooks(training_hooks)

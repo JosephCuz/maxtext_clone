@@ -24,61 +24,45 @@ if version_info >= (3, 12):
 else:
   from typing_extensions import override
 
-import jax
 import jax.numpy as jnp
-
 from flax import nnx
 
 from tunix.sft import peft_trainer
-from tunix.sft.hooks import DataHooks, TrainingHooks
+from tunix.sft import hooks as sft_hooks
 
-from maxtext.input_pipeline.input_pipeline_interface import create_data_iterator
-from maxtext.common.data_loader import DataLoader
 from maxtext.common.goodput import GoodputEvent, record_goodput
-from maxtext.common.metric_logger import MetricLogger, MetadataKey
-from maxtext.utils import exceptions
-from maxtext.utils import gcs_utils
-from maxtext.utils import max_logging
-from maxtext.utils import max_utils
-from maxtext.utils import sharding
+from maxtext.common.metric_logger import MetadataKey
+from maxtext.utils import max_logging, max_utils
 
 
-class SFTTrainingHooks(TrainingHooks):
-  """Training hooks for SFT."""
+class SFTTrainingHooks(sft_hooks.TrainingHooks):
+  """Hooks for SFT training."""
 
   def __init__(self, config, mesh, learning_rate_schedule, goodput_recorder):
     self.config = config
     self.mesh = mesh
-    self.metric_logger = MetricLogger(self.config, learning_rate_schedule)
+    self.learning_rate_schedule = learning_rate_schedule
     self.goodput_recorder = goodput_recorder
+    self.metric_logger = None
     self.metadata = {}
     self.train_metadata = defaultdict(float)
     self.eval_metadata = defaultdict(float)
 
+  def with_metric_logger(self, metric_logger):
+    """Sets the metric logger."""
+    self.metric_logger = metric_logger
+
   @override
   def on_train_start(self, train_ctx: peft_trainer.PeftTrainer):
     """Called at the beginning of training."""
-    state = nnx.state(train_ctx.model)
-    params = state.filter(nnx.Param)
-
-    if not self.config.using_pipeline_parallelism:
-      sharding.assert_params_sufficiently_sharded(params, self.mesh, self.config.sharding_tolerance)
-
-    self.metric_logger.write_setup_info_to_tensorboard(params)
-    if MetadataKey.PER_DEVICE_TFLOPS in self.metric_logger.metadata:
-      train_ctx._flops_measured = True  # pylint: disable=protected-access
-
-    if self.config.dump_hlo:
-      jax.block_until_ready(state)  # Ensure compilation has finished
-      gcs_utils.upload_dump(
-          self.config.dump_hlo_local_dir,
-          self.config.dump_hlo_gcs_dir,
-          module_name=self.config.dump_hlo_module_name,
-          delete_local_after=self.config.dump_hlo_delete_local_after,
-          all_host_upload=self.config.dump_hlo_upload_all,
-      )
-
     self.metadata["first_train_step"] = train_ctx.train_steps
+    max_logging.log(f"Training started at step {train_ctx.train_steps}")
+
+    # Initialize the logger with model params so it can calculate TFLOPs later
+    if self.metric_logger:
+      state = nnx.state(train_ctx.model)
+      params = state.filter(nnx.Param)
+      self.metric_logger.write_setup_info_to_tensorboard(params)
 
   @override
   def on_train_end(self, train_ctx: peft_trainer.PeftTrainer):  # pylint: disable=unused-argument
@@ -127,12 +111,15 @@ class SFTTrainingHooks(TrainingHooks):
 
     metrics = {
         "scalar": {
-            "learning/loss": train_loss,
             "learning/total_weights": self.train_metadata[train_step - 1]["total_weights"],
         }
     }
-    self.metric_logger.record_train_metrics(metrics, train_step, step_time)
-    self.metric_logger.write_metrics(metrics, train_step)
+    # We record into the shared logger state.
+    # The MaxTextLoggingBackend will perform the final 'write_metrics' call
+    # once it receives the 'step_time_sec' signal from Tunix.
+    if self.metric_logger and MetadataKey.PER_DEVICE_TFLOPS in self.metric_logger.metadata:
+      self.metric_logger.record_train_metrics(metrics, train_step, 1e-6)
+
     del self.train_metadata[train_step - 1]
 
   @override
@@ -146,39 +133,53 @@ class SFTTrainingHooks(TrainingHooks):
   def on_eval_step_end(self, train_ctx: peft_trainer.PeftTrainer, eval_loss: float):
     """Called at the end of evaluation step."""
     assert (
-        self.eval_metadata["eval_step_count"] != 0
+        self.eval_metadata["eval_step_count"] > 0
     ), "SFTTrainingHooks.on_eval_step_start() must be called before SFTTrainingHooks.on_eval_step_end()"
 
+  @override
+  def on_eval_start(self, train_ctx: peft_trainer.PeftTrainer):
+    """Called at the beginning of evaluation."""
+    self.eval_metadata.clear()
+
+  @override
+  def on_eval_end(self, train_ctx: peft_trainer.PeftTrainer, eval_loss: float):
+    """Called at the end of evaluation."""
     avg_loss = eval_loss / self.eval_metadata["eval_step_count"]
     metrics = {
         "scalar": {
-            "eval/total_loss": eval_loss,
-            "eval/avg_loss": avg_loss,
-            "eval/total_weights": self.eval_metadata["total_weights"],
+            "evaluation/loss": avg_loss,
+            "evaluation/total_weights": self.eval_metadata["total_weights"],
         }
     }
+    self.metric_logger.record_eval_metrics(metrics, train_ctx.train_steps)
     self.metric_logger.write_metrics(metrics, train_ctx.train_steps, is_training=False)
-    self.eval_metadata.clear()
-
-    if avg_loss <= self.config.target_eval_loss:
-      raise exceptions.StopTraining(f"Target loss {self.config.target_eval_loss=} is achieved.")
 
 
-class SFTDataHooks(DataHooks):
-  """Data hooks for SFT."""
+class SFTDataHooks(sft_hooks.DataHooks):
+  """Hooks for SFT data."""
 
   def __init__(self, config, mesh, goodput_recorder):
     self.config = config
-    self.train_data_iterator, self.eval_data_iterator = create_data_iterator(config, mesh)
-    self.train_data_loader = DataLoader(config, mesh, self.train_data_iterator, goodput_recorder=goodput_recorder)
+    self.mesh = mesh
+    self.goodput_recorder = goodput_recorder
+    self.train_data_iterator = None
+    self.eval_data_iterator = None
     self.train_batch = None
     self.eval_batch = None
 
+  def with_train_data_iterator(self, train_data_iterator):
+    """Sets the train data iterator."""
+    self.train_data_iterator = train_data_iterator
+
+  def with_eval_data_iterator(self, eval_data_iterator):
+    """Sets the eval data iterator."""
+    self.eval_data_iterator = eval_data_iterator
+
   @override
-  def load_next_train_batch(self, train_ctx: peft_trainer.PeftTrainer):  # pylint: disable=unused-argument
-    """Loads the next batch of data for training."""
+  def load_next_train_batch(self, train_ctx: peft_trainer.PeftTrainer):
+    """Loads the next train batch."""
     try:
-      self.train_batch = self.train_data_loader.load_next_batch()
+      self.train_batch = next(self.train_data_iterator)
     except Exception as e:  # pylint: disable=broad-exception-caught
       max_logging.log(f"Exception in load_next_train_batch: {str(e)}")
       self.train_batch = None
@@ -186,16 +187,9 @@ class SFTDataHooks(DataHooks):
 
   @override
   def load_next_eval_batch(self, train_ctx: peft_trainer.PeftTrainer):
-    """Loads the next batch of data for evaluation."""
+    """Loads the next eval batch."""
     try:
-      # Run evaluation only for `config.eval_steps` steps.
-      if (
-          self.config.eval_steps > 0
-          and train_ctx.training_hooks.eval_metadata["eval_step_count"] >= self.config.eval_steps
-      ):
-        self.eval_batch = None
-      else:
-        self.eval_batch = next(self.eval_data_iterator)
+      self.eval_batch = next(self.eval_data_iterator)
     except Exception as e:  # pylint: disable=broad-exception-caught
       max_logging.log(f"Exception in load_next_eval_batch: {str(e)}")
       self.eval_batch = None
