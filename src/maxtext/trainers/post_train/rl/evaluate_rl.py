@@ -16,7 +16,9 @@
 """
 RL Evaluation Module.
 """
-from math_verify import parse
+import collections
+import json
+
 from tqdm.auto import tqdm
 from tunix.rl.rollout.base_rollout import RolloutConfig
 
@@ -86,7 +88,7 @@ def generate_responses(
   return multiple_call_responses
 
 
-def score_responses(tmvp_config, question, responses, answer):
+def score_responses(tmvp_config, question, responses, answers, eval_mode="pass"):
   """
   Score a set of responses for a single question.
 
@@ -94,18 +96,17 @@ def score_responses(tmvp_config, question, responses, answer):
       tmvp_config: Configuration object
       question: The evaluation question
       responses: List of generated responses for this question
-      answer: The correct answer
+      answers: List of acceptable answers for this question
+      eval_mode: The evaluation mode to use ("pass" for pass@K, "maj" for maj@K)
 
   Returns:
       Tuple of (is_correct, is_partially_correct, has_correct_format)
   """
-  match_format = utils_rl.get_match_format_regex(tmvp_config)
-  answer_fallback = utils_rl.get_answer_fallback_regex(tmvp_config)
 
   if tmvp_config.debug.rl:
     max_logging.log("========================================")
     max_logging.log(f"Evaluation Question: {question}")
-    max_logging.log(f"Evaluation Answer: {answer}")
+    max_logging.log(f"Evaluation Answer: {answers}")
     max_logging.log(f"Evaluation Responses: {responses}")
     max_logging.log("========================================")
 
@@ -113,52 +114,57 @@ def score_responses(tmvp_config, question, responses, answer):
   is_partially_correct = False
   has_correct_format = False
 
-  for response in responses:
-    # Extract answer: prefer the full format match; fall back to the last
-    # <answer>...</answer> tag if full format match is not found, so result
-    # scoring is decoupled from format.
-    full_match = match_format.search(response)
-    if full_match is not None:
-      extracted_response = full_match.group(1)
-    else:
-      # Find the *last* occurrence of the answer tag (most likely the final answer).
-      fallback_matches = answer_fallback.findall(response)
-      extracted_response = fallback_matches[-1].strip() if fallback_matches else "-1000000"
-    if tmvp_config.debug.rl:
-      used = "full format" if full_match is not None else "answer-tag fallback"
-      max_logging.log(f"Evaluation extracted_response ({used}): {extracted_response}")
+  if eval_mode == "maj":
+    extracted_answers = []
+    for response in responses:
+      match_format = utils_rl.get_match_format_regex(tmvp_config)
+      if match_format.search(response) is not None:
+        has_correct_format = True
 
-    # Check exact correctness
+      extracted_response = utils_rl.extract_answer(response, tmvp_config)
+      extracted_answers.append(extracted_response)
+
+    if not extracted_answers:
+      return False, False, False
+
+    counter = collections.Counter(extracted_answers)
+    majority_answer = counter.most_common(1)[0][0]
+
     try:
-      # Fix LaTeX escaping issues for both ground truth and extracted answer
-      norm_answer = utils_rl.fix_latex_escaping(answer)
-      norm_extracted = utils_rl.fix_latex_escaping(extracted_response)
-      # Normalize Normalize for certain datasets and parse
-      if "DAPO" in tmvp_config.dataset_name or "OpenMathInstruct" in tmvp_config.dataset_name:
-        norm_extracted = utils_rl.normalize_final_answer(norm_extracted).strip()
-        norm_answer = utils_rl.normalize_final_answer(answer).strip()
-      is_correct = utils_rl.math_verify_func([utils_rl.boxed(norm_answer)], [utils_rl.boxed(norm_extracted)])[0] > 0.1
+      is_correct, is_partially_correct = utils_rl.check_correctness(majority_answer, answers, tmvp_config)
       if tmvp_config.debug.rl:
-        # is_correct is a tuple, if first value is 1.0 means it's a match;
-        # 0.0 means a mismatch. e.g. (0.0, (['3', '3'], ['3/5', '\\frac{3}{5}']))
+        max_logging.log(f"Majority Answer: {majority_answer} (Count: {counter[majority_answer]})")
+        # temporarily, log other answers as well
+        # sort the counter values and print all
+        for ans, count in counter.most_common():
+          max_logging.log(f"Answer: {ans} (Count: {count})")
+
         max_logging.log(f"Result is_correct: {is_correct}")
+        max_logging.log(f"Result is_partially_correct: {is_partially_correct}")
+    except Exception as e:
+      if tmvp_config.debug.rl:
+        max_logging.log(f"Evaluation Exception on majority answer: {e}")
+        max_logging.log("SKIPPED")
 
-      val_extracted = parse(utils_rl.boxed(norm_extracted))
-      val_answer = parse(utils_rl.boxed(norm_answer))
+    return is_correct, is_partially_correct, has_correct_format
 
-      # Check partial correctness if values can be extracted (within 10%)
-      if val_extracted and val_answer:
-        ratio = (val_extracted[0] + utils_rl.EPSILON) / (val_answer[0] + utils_rl.EPSILON)
-        is_partially_correct = 0.9 <= ratio <= 1.1
+  for response in responses:
+    match_format = utils_rl.get_match_format_regex(tmvp_config)
+    if match_format.search(response) is not None:
+      has_correct_format = True
 
+    extracted_response = utils_rl.extract_answer(response, tmvp_config)
+
+    # Check exact and partial correctness (within 10%)
+    try:
+      is_correct, is_partially_correct = utils_rl.check_correctness(extracted_response, answers, tmvp_config)
+      if tmvp_config.debug.rl:
+        max_logging.log(f"Result is_correct: {is_correct}")
+        max_logging.log(f"Result is_partially_correct: {is_partially_correct}")
     except Exception as e:
       if tmvp_config.debug.rl:
         max_logging.log(f"Evaluation Exception: {e}")
         max_logging.log("SKIPPED")
-
-    # Check format correctness (requires the full <reasoning>...</reasoning><answer>...</answer> structure)
-    if full_match is not None:
-      has_correct_format = True
 
     # Early exit if all criteria are met
     if is_correct and is_partially_correct and has_correct_format:
@@ -174,6 +180,7 @@ def evaluate(
     num_passes=1,
     corr_lst=False,
     make_lst=False,
+    eval_mode=None,
 ):
   """
   Computes accuracy and percentage of outputs matching the format.
@@ -185,10 +192,14 @@ def evaluate(
       num_passes: Number of generation passes
       corr_lst: If True, only include correct responses in the list
       make_lst: If True, return a list of (question, answer, responses)
+      eval_mode: Override for the evaluation mode ("pass" or "maj").
 
   Returns:
       Tuple of statistics and optionally the response list
   """
+  if eval_mode is None:
+    eval_mode = getattr(tmvp_config, "eval_mode", "pass")
+
   response_lst = []
   corr = 0
   partially_corr = 0
@@ -210,11 +221,14 @@ def evaluate(
 
     # Score each question-answer pair
     for question, responses, answer in zip(questions, multiple_call_responses, answers):
+      # decode the json-encoded list of acceptable answers
+      answer = list(dict.fromkeys(json.loads(answer)))
       is_correct, is_partially_correct, has_correct_format = score_responses(
           tmvp_config=tmvp_config,
           question=question,
           responses=responses,
-          answer=answer,
+          answers=answer,
+          eval_mode=eval_mode,
       )
 
       # Update counters
