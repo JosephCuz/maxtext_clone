@@ -25,14 +25,13 @@ from etils import epath
 import optax
 import numpy as np
 
-from math_verify.errors import TimeoutException
 from math_verify.parser import ExprExtractionConfig, LatexExtractionConfig
 from math_verify import parse, verify
 
 from tunix.rl.agentic.parser.chat_template_parser import parser as agentic_chat_template_parser
 
 from maxtext.trainers.post_train.rl.math_verify_pool import math_verify_pool
-
+from maxtext.utils import max_logging
 
 GOLD_EXTRACTION_TARGET = (
     ExprExtractionConfig(),
@@ -57,33 +56,17 @@ def math_verify_func(items, timeout=5, tmvp_config=None):
   if not items:
     return []
 
-  use_pool = True
   num_procs = None
   if tmvp_config is not None:
-    use_pool = getattr(tmvp_config, "math_verify_use_pool", True)
     timeout = getattr(tmvp_config, "math_verify_timeout", timeout)
     num_procs = getattr(tmvp_config, "math_verify_num_procs", None)
 
-  if use_pool:
-    return math_verify_pool(
-        items,
-        timeout=timeout,
-        num_procs=num_procs,
-        log_fn=max_logging.log,
-    )
-
-  with concurrent.futures.ThreadPoolExecutor() as executor:
-    future_to_index = {
-        executor.submit(verify_math, golds, predictions): idx for idx, (_, golds, predictions) in enumerate(items)
-    }
-    results = [0.0] * len(items)
-    for future in concurrent.futures.as_completed(future_to_index):
-      index = future_to_index[future]
-      try:
-        results[index] = future.result(timeout=timeout)
-      except (concurrent.futures.TimeoutError, Exception):
-        max_logging.log(f"math_verify_func failed for golds: {items[index][1]} and predictions: {items[index][2]}")
-  return results
+  return math_verify_pool(
+      items,
+      timeout=timeout,
+      num_procs=num_procs,
+      log_fn=max_logging.log,
+  )
 
 
 def verify_math(golds, predictions):
