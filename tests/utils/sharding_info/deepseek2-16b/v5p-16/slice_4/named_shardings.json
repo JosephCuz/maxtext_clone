@@ -1,5 +1,1246 @@
 {
-  ".step": {
+  "['model']/['decoder']/['decoder_norm']/['scale']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose"
+      ]
+    ],
+    "shape": [
+      2048
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['dropout']/['rngs']/['aqt']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['dropout']/['rngs']/['aqt']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['dropout']/['rngs']/['dropout']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['dropout']/['rngs']/['dropout']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['dropout']/['rngs']/['params']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['dropout']/['rngs']/['params']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['mlp']/['dropout']/['rngs']/['aqt']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['mlp']/['dropout']/['rngs']/['aqt']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['mlp']/['dropout']/['rngs']/['dropout']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['mlp']/['dropout']/['rngs']/['dropout']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['mlp']/['dropout']/['rngs']/['params']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['mlp']/['dropout']/['rngs']/['params']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['mlp']/['wi_0']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      [
+        "fsdp_transpose",
+        "tensor",
+        "tensor_sequence",
+        "autoregressive"
+      ]
+    ],
+    "shape": [
+      2048,
+      1,
+      10944
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['mlp']/['wi_1']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      [
+        "fsdp_transpose",
+        "tensor",
+        "tensor_sequence",
+        "autoregressive"
+      ]
+    ],
+    "shape": [
+      2048,
+      1,
+      10944
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['mlp']/['wo']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp_transpose",
+        "tensor",
+        "tensor_sequence",
+        "autoregressive"
+      ],
+      null,
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ]
+    ],
+    "shape": [
+      10944,
+      1,
+      2048
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['post_self_attention_layer_norm']/['scale']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose"
+      ],
+      null
+    ],
+    "shape": [
+      2048,
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['pre_self_attention_layer_norm']/['scale']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose"
+      ],
+      null
+    ],
+    "shape": [
+      2048,
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['rngs']/['aqt']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['rngs']/['aqt']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['rngs']/['dropout']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['rngs']/['dropout']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['rngs']/['params']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['rngs']/['params']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['self_attention']/['kv_norm']/['scale']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose"
+      ],
+      null
+    ],
+    "shape": [
+      512,
+      1
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['self_attention']/['out']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "autoregressive"
+      ],
+      null,
+      null,
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ]
+    ],
+    "shape": [
+      16,
+      1,
+      128,
+      2048
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['self_attention']/['query']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      [
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "autoregressive"
+      ],
+      null
+    ],
+    "shape": [
+      2048,
+      1,
+      16,
+      192
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['self_attention']/['wkv_a']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      null
+    ],
+    "shape": [
+      2048,
+      1,
+      576
+    ]
+  },
+  "['model']/['decoder']/['dense_layers']/['self_attention']/['wkv_b']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      [
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "autoregressive"
+      ],
+      null
+    ],
+    "shape": [
+      512,
+      1,
+      16,
+      256
+    ]
+  },
+  "['model']/['decoder']/['dropout']/['rngs']/['aqt']/['count']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -35,1419 +1276,7 @@
     "partition_spec": [],
     "shape": []
   },
-  ".params/['params']/['decoder']/['decoder_norm']/['scale']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose"
-      ]
-    ],
-    "shape": [
-      2048
-    ]
-  },
-  ".params/['params']/['decoder']/['dense_layers']/['mlp']/['wi_0']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "sequence",
-        "tensor_transpose",
-        "context",
-        "expert"
-      ],
-      null,
-      [
-        "fsdp_transpose",
-        "tensor",
-        "tensor_sequence",
-        "autoregressive"
-      ]
-    ],
-    "shape": [
-      2048,
-      1,
-      10944
-    ]
-  },
-  ".params/['params']/['decoder']/['dense_layers']/['mlp']/['wi_1']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "sequence",
-        "tensor_transpose",
-        "context",
-        "expert"
-      ],
-      null,
-      [
-        "fsdp_transpose",
-        "tensor",
-        "tensor_sequence",
-        "autoregressive"
-      ]
-    ],
-    "shape": [
-      2048,
-      1,
-      10944
-    ]
-  },
-  ".params/['params']/['decoder']/['dense_layers']/['mlp']/['wo']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp_transpose",
-        "tensor",
-        "tensor_sequence",
-        "autoregressive"
-      ],
-      null,
-      [
-        "fsdp",
-        "sequence",
-        "tensor_transpose",
-        "context",
-        "expert"
-      ]
-    ],
-    "shape": [
-      10944,
-      1,
-      2048
-    ]
-  },
-  ".params/['params']/['decoder']/['dense_layers']/['post_self_attention_layer_norm']/['scale']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose"
-      ],
-      null
-    ],
-    "shape": [
-      2048,
-      1
-    ]
-  },
-  ".params/['params']/['decoder']/['dense_layers']/['pre_self_attention_layer_norm']/['scale']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose"
-      ],
-      null
-    ],
-    "shape": [
-      2048,
-      1
-    ]
-  },
-  ".params/['params']/['decoder']/['dense_layers']/['self_attention']/['kv_norm']/['scale']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose"
-      ],
-      null
-    ],
-    "shape": [
-      512,
-      1
-    ]
-  },
-  ".params/['params']/['decoder']/['dense_layers']/['self_attention']/['out']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "autoregressive"
-      ],
-      null,
-      null,
-      [
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "expert"
-      ]
-    ],
-    "shape": [
-      16,
-      1,
-      128,
-      2048
-    ]
-  },
-  ".params/['params']/['decoder']/['dense_layers']/['self_attention']/['query']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "expert"
-      ],
-      null,
-      [
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "autoregressive"
-      ],
-      null
-    ],
-    "shape": [
-      2048,
-      1,
-      16,
-      192
-    ]
-  },
-  ".params/['params']/['decoder']/['dense_layers']/['self_attention']/['wkv_a']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "tensor_transpose",
-        "context",
-        "expert"
-      ],
-      null,
-      null
-    ],
-    "shape": [
-      2048,
-      1,
-      576
-    ]
-  },
-  ".params/['params']/['decoder']/['dense_layers']/['self_attention']/['wkv_b']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "expert"
-      ],
-      null,
-      [
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "autoregressive"
-      ],
-      null
-    ],
-    "shape": [
-      512,
-      1,
-      16,
-      256
-    ]
-  },
-  ".params/['params']/['decoder']/['logits_dense']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "expert"
-      ],
-      [
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "autoregressive"
-      ]
-    ],
-    "shape": [
-      2048,
-      102400
-    ]
-  },
-  ".params/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['gate']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "tensor_transpose",
-        "context",
-        "expert"
-      ],
-      null,
-      null
-    ],
-    "shape": [
-      2048,
-      26,
-      64
-    ]
-  },
-  ".params/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wi_0']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      "expert",
-      null,
-      [
-        "fsdp",
-        "sequence",
-        "tensor_transpose",
-        "context"
-      ],
-      [
-        "fsdp_transpose",
-        "tensor",
-        "tensor_sequence",
-        "autoregressive"
-      ]
-    ],
-    "shape": [
-      64,
-      26,
-      2048,
-      1408
-    ]
-  },
-  ".params/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wi_1']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      "expert",
-      null,
-      [
-        "fsdp",
-        "sequence",
-        "tensor_transpose",
-        "context"
-      ],
-      [
-        "fsdp_transpose",
-        "tensor",
-        "tensor_sequence",
-        "autoregressive"
-      ]
-    ],
-    "shape": [
-      64,
-      26,
-      2048,
-      1408
-    ]
-  },
-  ".params/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wo']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      "expert",
-      null,
-      [
-        "fsdp_transpose",
-        "tensor",
-        "tensor_sequence",
-        "autoregressive"
-      ],
-      [
-        "fsdp",
-        "sequence",
-        "tensor_transpose",
-        "context"
-      ]
-    ],
-    "shape": [
-      64,
-      26,
-      1408,
-      2048
-    ]
-  },
-  ".params/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wi_0']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "sequence",
-        "tensor_transpose",
-        "context",
-        "expert"
-      ],
-      null,
-      [
-        "fsdp_transpose",
-        "tensor",
-        "tensor_sequence",
-        "autoregressive"
-      ]
-    ],
-    "shape": [
-      2048,
-      26,
-      2816
-    ]
-  },
-  ".params/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wi_1']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "sequence",
-        "tensor_transpose",
-        "context",
-        "expert"
-      ],
-      null,
-      [
-        "fsdp_transpose",
-        "tensor",
-        "tensor_sequence",
-        "autoregressive"
-      ]
-    ],
-    "shape": [
-      2048,
-      26,
-      2816
-    ]
-  },
-  ".params/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wo']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp_transpose",
-        "tensor",
-        "tensor_sequence",
-        "autoregressive"
-      ],
-      null,
-      [
-        "fsdp",
-        "sequence",
-        "tensor_transpose",
-        "context",
-        "expert"
-      ]
-    ],
-    "shape": [
-      2816,
-      26,
-      2048
-    ]
-  },
-  ".params/['params']/['decoder']/['moe_layers']/['post_self_attention_layer_norm']/['scale']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose"
-      ],
-      null
-    ],
-    "shape": [
-      2048,
-      26
-    ]
-  },
-  ".params/['params']/['decoder']/['moe_layers']/['pre_self_attention_layer_norm']/['scale']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose"
-      ],
-      null
-    ],
-    "shape": [
-      2048,
-      26
-    ]
-  },
-  ".params/['params']/['decoder']/['moe_layers']/['self_attention']/['kv_norm']/['scale']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose"
-      ],
-      null
-    ],
-    "shape": [
-      512,
-      26
-    ]
-  },
-  ".params/['params']/['decoder']/['moe_layers']/['self_attention']/['out']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "autoregressive"
-      ],
-      null,
-      null,
-      [
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "expert"
-      ]
-    ],
-    "shape": [
-      16,
-      26,
-      128,
-      2048
-    ]
-  },
-  ".params/['params']/['decoder']/['moe_layers']/['self_attention']/['query']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "expert"
-      ],
-      null,
-      [
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "autoregressive"
-      ],
-      null
-    ],
-    "shape": [
-      2048,
-      26,
-      16,
-      192
-    ]
-  },
-  ".params/['params']/['decoder']/['moe_layers']/['self_attention']/['wkv_a']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "tensor_transpose",
-        "context",
-        "expert"
-      ],
-      null,
-      null
-    ],
-    "shape": [
-      2048,
-      26,
-      576
-    ]
-  },
-  ".params/['params']/['decoder']/['moe_layers']/['self_attention']/['wkv_b']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "expert"
-      ],
-      null,
-      [
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "autoregressive"
-      ],
-      null
-    ],
-    "shape": [
-      512,
-      26,
-      16,
-      256
-    ]
-  },
-  ".params/['params']/['token_embedder']/['embedding']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "autoregressive"
-      ],
-      [
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "expert"
-      ]
-    ],
-    "shape": [
-      102400,
-      2048
-    ]
-  },
-  ".opt_state/[0]/.count": {
+  "['model']/['decoder']/['dropout']/['rngs']/['aqt']/['key']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -1483,7 +1312,7 @@
     "partition_spec": [],
     "shape": []
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['decoder_norm']/['scale']": {
+  "['model']/['decoder']/['dropout']/['rngs']/['dropout']/['count']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -1516,17 +1345,10 @@
         "autoregressive": 1
       }
     },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose"
-      ]
-    ],
-    "shape": [
-      2048
-    ]
+    "partition_spec": [],
+    "shape": []
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['dense_layers']/['mlp']/['wi_0']/['kernel']": {
+  "['model']/['decoder']/['dropout']/['rngs']/['dropout']/['key']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -1559,29 +1381,10 @@
         "autoregressive": 1
       }
     },
-    "partition_spec": [
-      [
-        "fsdp",
-        "sequence",
-        "tensor_transpose",
-        "context",
-        "expert"
-      ],
-      null,
-      [
-        "fsdp_transpose",
-        "tensor",
-        "tensor_sequence",
-        "autoregressive"
-      ]
-    ],
-    "shape": [
-      2048,
-      1,
-      10944
-    ]
+    "partition_spec": [],
+    "shape": []
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['dense_layers']/['mlp']/['wi_1']/['kernel']": {
+  "['model']/['decoder']/['dropout']/['rngs']/['params']/['count']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -1614,29 +1417,10 @@
         "autoregressive": 1
       }
     },
-    "partition_spec": [
-      [
-        "fsdp",
-        "sequence",
-        "tensor_transpose",
-        "context",
-        "expert"
-      ],
-      null,
-      [
-        "fsdp_transpose",
-        "tensor",
-        "tensor_sequence",
-        "autoregressive"
-      ]
-    ],
-    "shape": [
-      2048,
-      1,
-      10944
-    ]
+    "partition_spec": [],
+    "shape": []
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['dense_layers']/['mlp']/['wo']/['kernel']": {
+  "['model']/['decoder']/['dropout']/['rngs']/['params']/['key']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -1669,221 +1453,10 @@
         "autoregressive": 1
       }
     },
-    "partition_spec": [
-      [
-        "fsdp_transpose",
-        "tensor",
-        "tensor_sequence",
-        "autoregressive"
-      ],
-      null,
-      [
-        "fsdp",
-        "sequence",
-        "tensor_transpose",
-        "context",
-        "expert"
-      ]
-    ],
-    "shape": [
-      10944,
-      1,
-      2048
-    ]
+    "partition_spec": [],
+    "shape": []
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['dense_layers']/['post_self_attention_layer_norm']/['scale']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose"
-      ],
-      null
-    ],
-    "shape": [
-      2048,
-      1
-    ]
-  },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['dense_layers']/['pre_self_attention_layer_norm']/['scale']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose"
-      ],
-      null
-    ],
-    "shape": [
-      2048,
-      1
-    ]
-  },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['dense_layers']/['self_attention']/['kv_norm']/['scale']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose"
-      ],
-      null
-    ],
-    "shape": [
-      512,
-      1
-    ]
-  },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['dense_layers']/['self_attention']/['out']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "autoregressive"
-      ],
-      null,
-      null,
-      [
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "expert"
-      ]
-    ],
-    "shape": [
-      16,
-      1,
-      128,
-      2048
-    ]
-  },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['dense_layers']/['self_attention']/['query']/['kernel']": {
+  "['model']/['decoder']/['logits_dense']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -1919,172 +1492,6 @@
     "partition_spec": [
       [
         "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "expert"
-      ],
-      null,
-      [
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "autoregressive"
-      ],
-      null
-    ],
-    "shape": [
-      2048,
-      1,
-      16,
-      192
-    ]
-  },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['dense_layers']/['self_attention']/['wkv_a']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "tensor_transpose",
-        "context",
-        "expert"
-      ],
-      null,
-      null
-    ],
-    "shape": [
-      2048,
-      1,
-      576
-    ]
-  },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['dense_layers']/['self_attention']/['wkv_b']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "expert"
-      ],
-      null,
-      [
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "autoregressive"
-      ],
-      null
-    ],
-    "shape": [
-      512,
-      1,
-      16,
-      256
-    ]
-  },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['logits_dense']/['kernel']": {
-    "mesh": {
-      "axis_names": [
-        "diloco",
-        "data",
-        "stage",
-        "fsdp",
-        "fsdp_transpose",
-        "sequence",
-        "context",
-        "context_autoregressive",
-        "tensor",
-        "tensor_transpose",
-        "tensor_sequence",
-        "expert",
-        "autoregressive"
-      ],
-      "shape": {
-        "diloco": 1,
-        "data": 4,
-        "stage": 1,
-        "fsdp": 8,
-        "fsdp_transpose": 1,
-        "sequence": 1,
-        "context": 1,
-        "context_autoregressive": 1,
-        "tensor": 1,
-        "tensor_transpose": 1,
-        "tensor_sequence": 1,
-        "expert": 1,
-        "autoregressive": 1
-      }
-    },
-    "partition_spec": [
-      [
-        "fsdp",
-        "fsdp_transpose",
         "sequence",
         "context",
         "expert"
@@ -2101,7 +1508,7 @@
       102400
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['gate']/['kernel']": {
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['gate']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2137,9 +1544,7 @@
     "partition_spec": [
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
-        "tensor_transpose",
         "context",
         "expert"
       ],
@@ -2152,7 +1557,235 @@
       64
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wi_0']": {
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['rngs']/['aqt']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['rngs']/['aqt']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['rngs']/['dropout']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['rngs']/['dropout']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['rngs']/['params']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['rngs']/['params']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wi_0']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2191,7 +1824,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context"
       ],
       [
@@ -2208,7 +1840,7 @@
       1408
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wi_1']": {
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wi_1']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2247,7 +1879,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context"
       ],
       [
@@ -2264,7 +1895,7 @@
       1408
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wo']": {
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wo']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2309,7 +1940,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context"
       ]
     ],
@@ -2320,7 +1950,235 @@
       2048
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wi_0']/['kernel']": {
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['dropout']/['rngs']/['aqt']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['dropout']/['rngs']/['aqt']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['dropout']/['rngs']/['dropout']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['dropout']/['rngs']/['dropout']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['dropout']/['rngs']/['params']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['dropout']/['rngs']/['params']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wi_0']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2357,7 +2215,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context",
         "expert"
       ],
@@ -2375,7 +2232,7 @@
       2816
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wi_1']/['kernel']": {
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wi_1']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2412,7 +2269,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context",
         "expert"
       ],
@@ -2430,7 +2286,7 @@
       2816
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wo']/['kernel']": {
+  "['model']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wo']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2474,7 +2330,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context",
         "expert"
       ]
@@ -2485,7 +2340,235 @@
       2048
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['post_self_attention_layer_norm']/['scale']": {
+  "['model']/['decoder']/['moe_layers']/['dropout']/['rngs']/['aqt']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['dropout']/['rngs']/['aqt']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['dropout']/['rngs']/['dropout']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['dropout']/['rngs']/['dropout']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['dropout']/['rngs']/['params']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['dropout']/['rngs']/['params']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": [
+      26
+    ]
+  },
+  "['model']/['decoder']/['moe_layers']/['post_self_attention_layer_norm']/['scale']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2530,7 +2613,7 @@
       26
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['pre_self_attention_layer_norm']/['scale']": {
+  "['model']/['decoder']/['moe_layers']/['pre_self_attention_layer_norm']/['scale']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2575,7 +2658,7 @@
       26
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['self_attention']/['kv_norm']/['scale']": {
+  "['model']/['decoder']/['moe_layers']/['self_attention']/['kv_norm']/['scale']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2620,7 +2703,7 @@
       26
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['self_attention']/['out']/['kernel']": {
+  "['model']/['decoder']/['moe_layers']/['self_attention']/['out']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2664,7 +2747,6 @@
       null,
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
         "context",
         "expert"
@@ -2677,7 +2759,7 @@
       2048
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['self_attention']/['query']/['kernel']": {
+  "['model']/['decoder']/['moe_layers']/['self_attention']/['query']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2713,7 +2795,6 @@
     "partition_spec": [
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
         "context",
         "expert"
@@ -2734,7 +2815,7 @@
       192
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['self_attention']/['wkv_a']/['kernel']": {
+  "['model']/['decoder']/['moe_layers']/['self_attention']/['wkv_a']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2770,9 +2851,7 @@
     "partition_spec": [
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
-        "tensor_transpose",
         "context",
         "expert"
       ],
@@ -2785,7 +2864,7 @@
       576
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['self_attention']/['wkv_b']/['kernel']": {
+  "['model']/['decoder']/['moe_layers']/['self_attention']/['wkv_b']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2821,7 +2900,6 @@
     "partition_spec": [
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
         "context",
         "expert"
@@ -2842,7 +2920,223 @@
       256
     ]
   },
-  ".opt_state/[0]/.mu/['params']/['token_embedder']/['embedding']": {
+  "['model']/['decoder']/['rngs']/['aqt']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": []
+  },
+  "['model']/['decoder']/['rngs']/['aqt']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": []
+  },
+  "['model']/['decoder']/['rngs']/['dropout']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": []
+  },
+  "['model']/['decoder']/['rngs']/['dropout']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": []
+  },
+  "['model']/['decoder']/['rngs']/['params']/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": []
+  },
+  "['model']/['decoder']/['rngs']/['params']/['key']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": []
+  },
+  "['model']/['token_embedder']/['embedding']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2884,7 +3178,6 @@
       ],
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
         "context",
         "expert"
@@ -2895,7 +3188,43 @@
       2048
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['decoder_norm']/['scale']": {
+  "['optimizer']/['opt_state']/[0]/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": []
+  },
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['decoder_norm']/['scale']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2938,7 +3267,7 @@
       2048
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['dense_layers']/['mlp']/['wi_0']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['dense_layers']/['mlp']/['wi_0']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -2975,7 +3304,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context",
         "expert"
       ],
@@ -2993,7 +3321,7 @@
       10944
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['dense_layers']/['mlp']/['wi_1']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['dense_layers']/['mlp']/['wi_1']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3030,7 +3358,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context",
         "expert"
       ],
@@ -3048,7 +3375,7 @@
       10944
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['dense_layers']/['mlp']/['wo']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['dense_layers']/['mlp']/['wo']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3092,7 +3419,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context",
         "expert"
       ]
@@ -3103,7 +3429,7 @@
       2048
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['dense_layers']/['post_self_attention_layer_norm']/['scale']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['dense_layers']/['post_self_attention_layer_norm']/['scale']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3148,7 +3474,7 @@
       1
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['dense_layers']/['pre_self_attention_layer_norm']/['scale']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['dense_layers']/['pre_self_attention_layer_norm']/['scale']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3193,7 +3519,7 @@
       1
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['dense_layers']/['self_attention']/['kv_norm']/['scale']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['dense_layers']/['self_attention']/['kv_norm']/['scale']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3238,7 +3564,7 @@
       1
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['dense_layers']/['self_attention']/['out']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['dense_layers']/['self_attention']/['out']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3282,7 +3608,6 @@
       null,
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
         "context",
         "expert"
@@ -3295,7 +3620,7 @@
       2048
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['dense_layers']/['self_attention']/['query']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['dense_layers']/['self_attention']/['query']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3331,7 +3656,6 @@
     "partition_spec": [
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
         "context",
         "expert"
@@ -3352,7 +3676,7 @@
       192
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['dense_layers']/['self_attention']/['wkv_a']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['dense_layers']/['self_attention']/['wkv_a']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3388,9 +3712,7 @@
     "partition_spec": [
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
-        "tensor_transpose",
         "context",
         "expert"
       ],
@@ -3403,7 +3725,7 @@
       576
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['dense_layers']/['self_attention']/['wkv_b']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['dense_layers']/['self_attention']/['wkv_b']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3439,7 +3761,6 @@
     "partition_spec": [
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
         "context",
         "expert"
@@ -3460,7 +3781,7 @@
       256
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['logits_dense']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['logits_dense']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3496,7 +3817,6 @@
     "partition_spec": [
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
         "context",
         "expert"
@@ -3513,7 +3833,7 @@
       102400
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['gate']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['gate']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3549,9 +3869,7 @@
     "partition_spec": [
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
-        "tensor_transpose",
         "context",
         "expert"
       ],
@@ -3564,7 +3882,7 @@
       64
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wi_0']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wi_0']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3603,7 +3921,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context"
       ],
       [
@@ -3620,7 +3937,7 @@
       1408
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wi_1']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wi_1']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3659,7 +3976,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context"
       ],
       [
@@ -3676,7 +3992,7 @@
       1408
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wo']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wo']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3721,7 +4037,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context"
       ]
     ],
@@ -3732,7 +4047,7 @@
       2048
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wi_0']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wi_0']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3769,7 +4084,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context",
         "expert"
       ],
@@ -3787,7 +4101,7 @@
       2816
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wi_1']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wi_1']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3824,7 +4138,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context",
         "expert"
       ],
@@ -3842,7 +4155,7 @@
       2816
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wo']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wo']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3886,7 +4199,6 @@
       [
         "fsdp",
         "sequence",
-        "tensor_transpose",
         "context",
         "expert"
       ]
@@ -3897,7 +4209,7 @@
       2048
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['post_self_attention_layer_norm']/['scale']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['moe_layers']/['post_self_attention_layer_norm']/['scale']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3942,7 +4254,7 @@
       26
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['pre_self_attention_layer_norm']/['scale']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['moe_layers']/['pre_self_attention_layer_norm']/['scale']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -3987,7 +4299,7 @@
       26
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['self_attention']/['kv_norm']/['scale']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['moe_layers']/['self_attention']/['kv_norm']/['scale']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -4032,7 +4344,7 @@
       26
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['self_attention']/['out']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['moe_layers']/['self_attention']/['out']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -4076,7 +4388,6 @@
       null,
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
         "context",
         "expert"
@@ -4089,7 +4400,7 @@
       2048
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['self_attention']/['query']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['moe_layers']/['self_attention']/['query']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -4125,7 +4436,6 @@
     "partition_spec": [
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
         "context",
         "expert"
@@ -4146,7 +4456,7 @@
       192
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['self_attention']/['wkv_a']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['moe_layers']/['self_attention']/['wkv_a']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -4182,9 +4492,7 @@
     "partition_spec": [
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
-        "tensor_transpose",
         "context",
         "expert"
       ],
@@ -4197,7 +4505,7 @@
       576
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['self_attention']/['wkv_b']/['kernel']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['decoder']/['moe_layers']/['self_attention']/['wkv_b']/['kernel']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -4233,7 +4541,6 @@
     "partition_spec": [
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
         "context",
         "expert"
@@ -4254,7 +4561,7 @@
       256
     ]
   },
-  ".opt_state/[0]/.nu/['params']/['token_embedder']/['embedding']": {
+  "['optimizer']/['opt_state']/[0]/['mu']/['token_embedder']/['embedding']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",
@@ -4296,7 +4603,6 @@
       ],
       [
         "fsdp",
-        "fsdp_transpose",
         "sequence",
         "context",
         "expert"
@@ -4307,7 +4613,1432 @@
       2048
     ]
   },
-  ".opt_state/[2]/.count": {
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['decoder_norm']/['scale']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose"
+      ]
+    ],
+    "shape": [
+      2048
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['dense_layers']/['mlp']/['wi_0']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      [
+        "fsdp_transpose",
+        "tensor",
+        "tensor_sequence",
+        "autoregressive"
+      ]
+    ],
+    "shape": [
+      2048,
+      1,
+      10944
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['dense_layers']/['mlp']/['wi_1']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      [
+        "fsdp_transpose",
+        "tensor",
+        "tensor_sequence",
+        "autoregressive"
+      ]
+    ],
+    "shape": [
+      2048,
+      1,
+      10944
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['dense_layers']/['mlp']/['wo']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp_transpose",
+        "tensor",
+        "tensor_sequence",
+        "autoregressive"
+      ],
+      null,
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ]
+    ],
+    "shape": [
+      10944,
+      1,
+      2048
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['dense_layers']/['post_self_attention_layer_norm']/['scale']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose"
+      ],
+      null
+    ],
+    "shape": [
+      2048,
+      1
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['dense_layers']/['pre_self_attention_layer_norm']/['scale']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose"
+      ],
+      null
+    ],
+    "shape": [
+      2048,
+      1
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['dense_layers']/['self_attention']/['kv_norm']/['scale']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose"
+      ],
+      null
+    ],
+    "shape": [
+      512,
+      1
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['dense_layers']/['self_attention']/['out']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "autoregressive"
+      ],
+      null,
+      null,
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ]
+    ],
+    "shape": [
+      16,
+      1,
+      128,
+      2048
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['dense_layers']/['self_attention']/['query']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      [
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "autoregressive"
+      ],
+      null
+    ],
+    "shape": [
+      2048,
+      1,
+      16,
+      192
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['dense_layers']/['self_attention']/['wkv_a']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      null
+    ],
+    "shape": [
+      2048,
+      1,
+      576
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['dense_layers']/['self_attention']/['wkv_b']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      [
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "autoregressive"
+      ],
+      null
+    ],
+    "shape": [
+      512,
+      1,
+      16,
+      256
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['logits_dense']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      [
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "autoregressive"
+      ]
+    ],
+    "shape": [
+      2048,
+      102400
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['gate']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      null
+    ],
+    "shape": [
+      2048,
+      26,
+      64
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wi_0']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      "expert",
+      null,
+      [
+        "fsdp",
+        "sequence",
+        "context"
+      ],
+      [
+        "fsdp_transpose",
+        "tensor",
+        "tensor_sequence",
+        "autoregressive"
+      ]
+    ],
+    "shape": [
+      64,
+      26,
+      2048,
+      1408
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wi_1']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      "expert",
+      null,
+      [
+        "fsdp",
+        "sequence",
+        "context"
+      ],
+      [
+        "fsdp_transpose",
+        "tensor",
+        "tensor_sequence",
+        "autoregressive"
+      ]
+    ],
+    "shape": [
+      64,
+      26,
+      2048,
+      1408
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['wo']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      "expert",
+      null,
+      [
+        "fsdp_transpose",
+        "tensor",
+        "tensor_sequence",
+        "autoregressive"
+      ],
+      [
+        "fsdp",
+        "sequence",
+        "context"
+      ]
+    ],
+    "shape": [
+      64,
+      26,
+      1408,
+      2048
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wi_0']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      [
+        "fsdp_transpose",
+        "tensor",
+        "tensor_sequence",
+        "autoregressive"
+      ]
+    ],
+    "shape": [
+      2048,
+      26,
+      2816
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wi_1']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      [
+        "fsdp_transpose",
+        "tensor",
+        "tensor_sequence",
+        "autoregressive"
+      ]
+    ],
+    "shape": [
+      2048,
+      26,
+      2816
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['shared_experts']/['wo']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp_transpose",
+        "tensor",
+        "tensor_sequence",
+        "autoregressive"
+      ],
+      null,
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ]
+    ],
+    "shape": [
+      2816,
+      26,
+      2048
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['moe_layers']/['post_self_attention_layer_norm']/['scale']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose"
+      ],
+      null
+    ],
+    "shape": [
+      2048,
+      26
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['moe_layers']/['pre_self_attention_layer_norm']/['scale']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose"
+      ],
+      null
+    ],
+    "shape": [
+      2048,
+      26
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['moe_layers']/['self_attention']/['kv_norm']/['scale']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose"
+      ],
+      null
+    ],
+    "shape": [
+      512,
+      26
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['moe_layers']/['self_attention']/['out']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "autoregressive"
+      ],
+      null,
+      null,
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ]
+    ],
+    "shape": [
+      16,
+      26,
+      128,
+      2048
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['moe_layers']/['self_attention']/['query']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      [
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "autoregressive"
+      ],
+      null
+    ],
+    "shape": [
+      2048,
+      26,
+      16,
+      192
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['moe_layers']/['self_attention']/['wkv_a']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      null
+    ],
+    "shape": [
+      2048,
+      26,
+      576
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['decoder']/['moe_layers']/['self_attention']/['wkv_b']/['kernel']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ],
+      null,
+      [
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "autoregressive"
+      ],
+      null
+    ],
+    "shape": [
+      512,
+      26,
+      16,
+      256
+    ]
+  },
+  "['optimizer']/['opt_state']/[0]/['nu']/['token_embedder']/['embedding']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [
+      [
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "autoregressive"
+      ],
+      [
+        "fsdp",
+        "sequence",
+        "context",
+        "expert"
+      ]
+    ],
+    "shape": [
+      102400,
+      2048
+    ]
+  },
+  "['optimizer']/['opt_state']/[2]/['count']/.value": {
+    "mesh": {
+      "axis_names": [
+        "diloco",
+        "data",
+        "stage",
+        "fsdp",
+        "fsdp_transpose",
+        "sequence",
+        "context",
+        "context_autoregressive",
+        "tensor",
+        "tensor_transpose",
+        "tensor_sequence",
+        "expert",
+        "autoregressive"
+      ],
+      "shape": {
+        "diloco": 1,
+        "data": 4,
+        "stage": 1,
+        "fsdp": 8,
+        "fsdp_transpose": 1,
+        "sequence": 1,
+        "context": 1,
+        "context_autoregressive": 1,
+        "tensor": 1,
+        "tensor_transpose": 1,
+        "tensor_sequence": 1,
+        "expert": 1,
+        "autoregressive": 1
+      }
+    },
+    "partition_spec": [],
+    "shape": []
+  },
+  "['optimizer']/['step']/.value": {
     "mesh": {
       "axis_names": [
         "diloco",

@@ -108,6 +108,7 @@ class CompileThenLoadTest(unittest.TestCase):
         "base_output_directory=gs://runner-maxtext-logs",
         f"run_name=compile_then_load_{test_name}",
         f"compiled_trainstep_file={self.pickle_file}",
+        "enable_tensorboard=False",
     ]
 
     train_argv = (None, get_test_config_path()) + tuple(shared_args) + tuple(load_specific_args)
