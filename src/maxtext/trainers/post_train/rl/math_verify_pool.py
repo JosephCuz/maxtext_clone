@@ -71,7 +71,7 @@ def silent_worker_init():
     pass
 
 
-def _verify_math_worker(golds, predictions):
+def verify_math_worker(golds, predictions):
   """Worker-side math_verify grader."""
   try:
     from math_verify import parse, verify
@@ -166,7 +166,7 @@ def math_verify_pool(items, timeout=15, num_procs=None, log_fn=None):
   saw_timeout = False
   try:
     jobs = [
-        pool.apply_async(_verify_math_worker, (golds, predictions))
+        pool.apply_async(verify_math_worker, (golds, predictions))
         for (_, golds, predictions) in items
     ]
     for i, job in enumerate(jobs):

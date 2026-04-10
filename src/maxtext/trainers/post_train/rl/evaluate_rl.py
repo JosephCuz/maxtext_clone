@@ -101,7 +101,6 @@ def score_responses(tmvp_config, question, responses, answers):
   Returns:
       Tuple of (is_correct, is_partially_correct, has_correct_format)
   """
-
   if tmvp_config.debug.rl:
     max_logging.log("========================================")
     max_logging.log(f"Evaluation Question: {question}")
@@ -172,8 +171,7 @@ def score_responses(tmvp_config, question, responses, answers):
       # Early exit if all criteria are met
       if is_correct and is_partially_correct and has_correct_format:
         return is_correct, is_partially_correct, has_correct_format
-
-  return False, False, False
+    return is_correct, is_partially_correct, has_correct_format
 
 def evaluate(
     tmvp_config,

@@ -27,7 +27,7 @@ from math_verify import parse
 
 from tunix.rl.agentic.parser.chat_template_parser import parser as agentic_chat_template_parser
 
-from maxtext.trainers.post_train.rl.math_verify_pool import math_verify_pool
+from maxtext.trainers.post_train.rl.math_verify_pool import math_verify_pool, verify_math_worker
 from maxtext.utils import max_logging
 
 
@@ -116,6 +116,7 @@ REMOVED_EXPRESSIONS = [
     "centimeter",
     "centimeters",
     "meter",
+    "meters",
     "square",
     "ways",
     "integers",
@@ -136,7 +137,6 @@ REMOVED_EXPRESSIONS = [
     "cm",
     "gm",
     "pounds",
-    "meters",
     "meals",
     "edges",
     "students",
@@ -311,7 +311,7 @@ def normalize_final_answer(final_answer: str) -> str:
   return final_answer
 
 
-def preprocess_math_string(dataset_name, text) -> str:
+def preprocess_math_string(text) -> str:
   """Fix common formatting issues in text."""
   # Normalize for certain datasets and parse
   text = normalize_final_answer(text).strip()
@@ -447,10 +447,10 @@ def check_numbers(prompts, completions, answer, tmvp_config, **kargs):
         has_exact_match = True
 
     if not has_exact_match:
-      norm_guess = preprocess_math_string(tmvp_config.dataset_name, guess)
+      norm_guess = preprocess_math_string(guess)
       norm_answers = []
       for true_answer in unique_answers:
-        norm_answer = preprocess_math_string(tmvp_config.dataset_name, true_answer)
+        norm_answer = preprocess_math_string(true_answer)
         norm_answers.append(boxed(norm_answer))
       math_verify_queue.append((gen_idx, norm_answers, [boxed(norm_guess)]))
 
@@ -496,16 +496,14 @@ def extract_hash_answer(text: str) -> str | None:
 
 def check_correctness(extracted_response, acceptable_answers, tmvp_config):
   """Handles math verification and partial correctness logic."""
+  norm_response = preprocess_math_string(extracted_response)
   norm_answers = []
-  dataset_name = tmvp_config.eval_dataset_name if tmvp_config.eval_dataset_name else tmvp_config.dataset_name
-  norm_response = preprocess_math_string(dataset_name, extracted_response)
   for answer in acceptable_answers:
-    norm_answers.append(preprocess_math_string(dataset_name, answer))
+    norm_answers.append(preprocess_math_string(answer))
 
   # Check exact correctness first
-  math_verify_queue = [(0, [boxed(norm_answer) for norm_answer in norm_answers], [boxed(norm_response)])]
-  math_verify_results = math_verify_func(math_verify_queue, tmvp_config=tmvp_config)
-  if math_verify_results[0] > 0.1:
+  score = verify_math_worker([boxed(norm_answer) for norm_answer in norm_answers], [boxed(norm_response)])
+  if score > 0.1:
     return True, True  # Exact correctness implies partial correctness
 
   # Check partial correctness if values can be extracted (within 10%)
