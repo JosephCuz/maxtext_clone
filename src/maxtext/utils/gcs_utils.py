@@ -12,12 +12,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-""" Common GCS Utils needed by multiple modules"""
+"""Common GCS Utils needed by multiple modules"""
 import shutil
 import json
 import os
 import socket
 from pathlib import Path
+from etils import epath
+import uuid
+from concurrent.futures import ThreadPoolExecutor
 
 import yaml
 
@@ -166,6 +169,35 @@ def gcs_list_directories(directory_path):
   return directories
 
 
+def gcs_delete_directory(directory_path: str):
+  """Deletes a "directory" (all blobs with the prefix) from GCS.
+
+  Args:
+      directory_path: The GCS path (gs://...) representing the "directory" to delete.
+  """
+  if not _gcs_guard("gcs_delete_directory"):
+    return
+  storage_client = storage.Client()
+  bucket_name, directory_prefix = parse_gcs_bucket_and_prefix(directory_path)
+  bucket = storage_client.bucket(bucket_name)
+
+  # Ensures the prefix has a trailing slash to avoid deleting more than intended.
+  if not directory_prefix.endswith("/"):
+    directory_prefix += "/"
+
+  blobs = list(bucket.list_blobs(prefix=directory_prefix))
+  if blobs:
+    # Uses a ThreadPoolExecutor to delete blobs in parallel to match gsutil -m performance.
+    def _delete_blob(blob):
+      try:
+        blob.delete()
+      except Exception as e:  # pylint: disable=broad-except
+        max_logging.log(f"Error deleting blob {blob.name}: {e}")
+
+    with ThreadPoolExecutor(max_workers=32) as executor:
+      executor.map(_delete_blob, blobs)
+
+
 def gcs_glob_pattern(pattern):
   """
   Globs GCS files and returns a list of full GCS paths.
@@ -242,3 +274,47 @@ def write_dict_to_gcs_json(data_dict, file_path):
     blob.upload_from_string(json_string, content_type="application/json")
   except (ValueError, TypeError, RecursionError) as e:
     print(f"Failed to write json file at {file_path} with error: {str(e)}")
+
+
+def mkdir_and_check_permissions(path: str | epath.Path) -> epath.Path:
+  """Creates a directory if it doesn't exist and verifies write permissions.
+
+  This function prevents the program from hanging when an output directory is inaccessible. The standard
+  `epath.Path.mkdir` can hang or fail silently when pointed at a path in a non-existent or inaccessible GCS bucket.
+
+  For example, the following code can hang indefinitely:
+
+    from etils import epath
+    path = epath.Path("gs://no_such_bucket/path/to/output")
+    path.mkdir(exist_ok=True, parents=True)
+  """
+  if isinstance(path, str):
+    path = epath.Path(path)
+
+  if path.as_posix().startswith("gs://"):
+    if len(path.parts) < 3:
+      raise ValueError(f"Invalid GCS path (missing bucket name): '{path}'")
+    bucket_name = path.parts[2]
+    try:
+      storage_client = storage.Client()
+      storage_client.get_bucket(bucket_name)
+    except Exception as e:
+      raise FileNotFoundError(f"GCS bucket 'gs://{bucket_name}' not found or accessible.") from e
+  path.mkdir(exist_ok=True, parents=True)
+  if not path.exists():
+    raise PermissionError(f"Failed to create the directory '{path}'. Please check that you have write access.")
+
+  # Verify write permissions by creating and deleting a temporary file.
+  # This handles the case where the directory exists but is not writable.
+  temp_file_path = path / f".write_test_{uuid.uuid4()}"
+  try:
+    temp_file_path.write_text("test")
+  except Exception as e:  # pylint: disable=broad-exception-caught
+    raise PermissionError(f"Directory '{path}' exists, but is not writable. Please check permissions.") from e
+  finally:
+    try:
+      temp_file_path.unlink()  # Delete the temp file.
+    except Exception:  # pylint: disable=broad-exception-caught
+      pass  # Suppress errors during cleanup to not hide the original error.
+
+  return path

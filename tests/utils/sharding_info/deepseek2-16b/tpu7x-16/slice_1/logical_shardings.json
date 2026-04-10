@@ -143,7 +143,7 @@
   },
   ".params/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['gate']/['kernel']": {
     "partition_spec": [
-      "embed",
+      "embed_moe",
       "moe_layers",
       null
     ],
@@ -157,8 +157,8 @@
     "partition_spec": [
       "exp",
       "moe_layers",
-      "embed_no_exp",
-      "mlp"
+      "embed_moe",
+      "mlp_moe"
     ],
     "shape": [
       64,
@@ -171,8 +171,8 @@
     "partition_spec": [
       "exp",
       "moe_layers",
-      "embed_no_exp",
-      "mlp"
+      "embed_moe",
+      "mlp_moe"
     ],
     "shape": [
       64,
@@ -185,8 +185,8 @@
     "partition_spec": [
       "exp",
       "moe_layers",
-      "mlp",
-      "embed_no_exp"
+      "mlp_moe",
+      "embed_moe"
     ],
     "shape": [
       64,
@@ -469,7 +469,7 @@
   },
   ".opt_state/[0]/.mu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['gate']/['kernel']": {
     "partition_spec": [
-      "embed",
+      "embed_moe",
       "moe_layers",
       null
     ],
@@ -483,8 +483,8 @@
     "partition_spec": [
       "exp",
       "moe_layers",
-      "embed_no_exp",
-      "mlp"
+      "embed_moe",
+      "mlp_moe"
     ],
     "shape": [
       64,
@@ -497,8 +497,8 @@
     "partition_spec": [
       "exp",
       "moe_layers",
-      "embed_no_exp",
-      "mlp"
+      "embed_moe",
+      "mlp_moe"
     ],
     "shape": [
       64,
@@ -511,8 +511,8 @@
     "partition_spec": [
       "exp",
       "moe_layers",
-      "mlp",
-      "embed_no_exp"
+      "mlp_moe",
+      "embed_moe"
     ],
     "shape": [
       64,
@@ -791,7 +791,7 @@
   },
   ".opt_state/[0]/.nu/['params']/['decoder']/['moe_layers']/['DeepSeekMoeBlock_0']/['MoeBlock_0']/['gate']/['kernel']": {
     "partition_spec": [
-      "embed",
+      "embed_moe",
       "moe_layers",
       null
     ],
@@ -805,8 +805,8 @@
     "partition_spec": [
       "exp",
       "moe_layers",
-      "embed_no_exp",
-      "mlp"
+      "embed_moe",
+      "mlp_moe"
     ],
     "shape": [
       64,
@@ -819,8 +819,8 @@
     "partition_spec": [
       "exp",
       "moe_layers",
-      "embed_no_exp",
-      "mlp"
+      "embed_moe",
+      "mlp_moe"
     ],
     "shape": [
       64,
@@ -833,8 +833,8 @@
     "partition_spec": [
       "exp",
       "moe_layers",
-      "mlp",
-      "embed_no_exp"
+      "mlp_moe",
+      "embed_moe"
     ],
     "shape": [
       64,
