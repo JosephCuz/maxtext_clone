@@ -454,7 +454,7 @@ def make_grain_train_iterator(
       )
     if config.colocated_python_data_input:
       global_shape = (config.global_batch_size_to_load, config.max_target_length)
-      return multihost_dataloading.RemoteIterator(get_ds_fn, preprocessing_fn, global_mesh, global_shape)
+      return multihost_dataloading.RemoteIteratorWrapper(get_ds_fn, preprocessing_fn, global_mesh, global_shape)
     else:
       # config.expansion_factor_real_data is between 0 and 1
       num_dataloader_to_restore = int(1 / config.expansion_factor_real_data)
@@ -567,4 +567,4 @@ def make_grain_eval_iterator(
           grain_per_worker_buffer_size=config.grain_per_worker_buffer_size_eval,
       )
     global_shape = (config.global_batch_size_to_load, config.max_target_length)
-    return multihost_dataloading.RemoteIterator(get_ds_fn, preprocessing_fn, global_mesh, global_shape)
+    return multihost_dataloading.RemoteIteratorWrapper(get_ds_fn, preprocessing_fn, global_mesh, global_shape)

@@ -24,7 +24,7 @@ from flax.training import train_state
 import jax
 from maxtext.utils.globals import DEFAULT_OCDBT_TARGET_DATA_FILE_SIZE
 from maxtext.input_pipeline.multihost_dataloading import MultiHostDataLoadIterator
-from maxtext.input_pipeline.multihost_dataloading import RemoteIterator
+from maxtext.input_pipeline.multihost_dataloading import RemoteIteratorWrapper
 from maxtext.input_pipeline.synthetic_data_processing import PlaceHolderDataIterator
 from maxtext.utils import exceptions
 from maxtext.utils import max_logging
@@ -132,11 +132,11 @@ class GrainCheckpointRestore(ocp.args.CheckpointArgs):
 
 
 def _is_remote_iterator(data_iterator):
-  """Check if data_iterator is a RemoteIterator or contains RemoteIterator instances."""
-  if isinstance(data_iterator, RemoteIterator):
+  """Check if data_iterator is a RemoteIteratorWrapper or contains RemoteIteratorWrapper instances."""
+  if isinstance(data_iterator, RemoteIteratorWrapper):
     return True
   if isinstance(data_iterator, list):
-    return any(isinstance(item, RemoteIterator) for item in data_iterator)
+    return any(isinstance(item, RemoteIteratorWrapper) for item in data_iterator)
   return False
 
 
@@ -619,7 +619,7 @@ def load_state_if_possible(
               None,
           )
         # Case 2: Matches if dataset type is "grain" and the data iterator is not a
-        # PlaceHolderDataIterator or RemoteIterator and a specific checkpoint file exists for the iterator
+        # PlaceHolderDataIterator or RemoteIteratorWrapper and a specific checkpoint file exists for the iterator
         case (
             checkpoint_manager,
             dataset_type,
