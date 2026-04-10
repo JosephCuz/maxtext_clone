@@ -1792,9 +1792,9 @@ class RLEvaluation(BaseModel):
       False,
       description="If True, return a list of (question, answer, responses) during evaluation.",
   )
-  eval_mode: Literal["pass", "maj"] = Field(
+  eval_mode: Literal["pass", "maj", "pass_at_1"] = Field(
       "pass",
-      description="Evaluation mode to use ('pass' for pass@K, 'maj' for maj@K).",
+      description="Evaluation mode to use ('pass' for pass@K, 'maj' for maj@K, 'pass_at_1' for pass@1 estimation).",
   )
 
 

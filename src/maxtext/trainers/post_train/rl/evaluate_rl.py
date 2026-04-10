@@ -173,6 +173,44 @@ def score_responses(tmvp_config, question, responses, answers):
         return is_correct, is_partially_correct, has_correct_format
     return is_correct, is_partially_correct, has_correct_format
 
+  if eval_mode == "pass_at_1":
+    # Estimate pass@1: fraction of N samples that are correct per problem.
+    # Returns floats in [0, 1] instead of booleans.
+    n_samples = len(responses)
+    n_correct = 0
+    n_partially_correct = 0
+    n_correct_format = 0
+
+    for idx, response in enumerate(responses):
+      if match_format.search(response) is not None:
+        n_correct_format += 1
+
+      try:
+        sample_correct, sample_partial = utils_rl.check_correctness(extracted_responses[idx], answers, tmvp_config)
+        if sample_correct:
+          n_correct += 1
+        if sample_partial:
+          n_partially_correct += 1
+        if tmvp_config.debug.rl:
+          max_logging.log(f"Sample {idx}: correct={sample_correct}, partial={sample_partial}")
+      except Exception as e:
+        if tmvp_config.debug.rl:
+          max_logging.log(f"Evaluation Exception on sample {idx}: {e}")
+          max_logging.log("SKIPPED")
+
+    frac_correct = n_correct / n_samples
+    frac_partially_correct = n_partially_correct / n_samples
+    frac_correct_format = n_correct_format / n_samples
+
+    if tmvp_config.debug.rl:
+      max_logging.log(
+          f"pass@1: {n_correct}/{n_samples} correct, "
+          f"{n_partially_correct}/{n_samples} partial, "
+          f"{n_correct_format}/{n_samples} format"
+      )
+
+    return frac_correct, frac_partially_correct, frac_correct_format
+
 def evaluate(
     tmvp_config,
     dataset,
@@ -225,20 +263,19 @@ def evaluate(
           answers=answer,
       )
 
-      # Update counters
-      if is_correct:
-        corr += 1
-        if corr_lst and make_lst:
-          response_lst.append((question, answer, responses))
-      else:
-        if not corr_lst and make_lst:
-          response_lst.append((question, answer, responses))
+      # Update counters. For "pass" and "maj" modes, scores are booleans
+      # (True=1, False=0). For "pass_at_1" mode, scores are floats in [0, 1]
+      # representing the fraction of samples correct. Using += works for both:
+      # bool is a subtype of int in Python, so True += is the same as += 1.
+      corr += is_correct
+      partially_corr += is_partially_correct
+      corr_format += has_correct_format
 
-      if is_partially_correct:
-        partially_corr += 1
-
-      if has_correct_format:
-        corr_format += 1
+      if make_lst:
+        if corr_lst and is_correct:
+          response_lst.append((question, answer, responses))
+        elif not corr_lst and not is_correct:
+          response_lst.append((question, answer, responses))
 
       total += 1
 

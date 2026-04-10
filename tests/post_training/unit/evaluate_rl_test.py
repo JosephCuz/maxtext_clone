@@ -149,5 +149,60 @@ class TestScoreResponses(unittest.TestCase):
     self.assertTrue(has_correct_format)
 
 
+  @pytest.mark.cpu_only
+  def test_pass_at_1_eval_mode(self):
+    """pass@1 returns fraction of correct samples, not a boolean."""
+    config = _make_config(eval_mode="pass_at_1")
+    # 3 out of 4 samples are correct → expect 0.75
+    is_correct, is_partially_correct, has_correct_format = evaluate_rl.score_responses(
+        tmvp_config=config,
+        question="What is 2+2?",
+        responses=[
+            "<reasoning>2+2=4</reasoning><answer>4</answer>",
+            "<reasoning>2+2=4</reasoning><answer>4</answer>",
+            "<reasoning>2+2=4</reasoning><answer>4</answer>",
+            "<reasoning>2+2=5</reasoning><answer>5</answer>",
+        ],
+        answers=["4"],
+    )
+    self.assertAlmostEqual(is_correct, 0.75)
+    self.assertAlmostEqual(is_partially_correct, 0.75)
+    self.assertAlmostEqual(has_correct_format, 1.0)
+
+  @pytest.mark.cpu_only
+  def test_pass_at_1_all_wrong(self):
+    """pass@1 with all wrong samples returns 0.0."""
+    config = _make_config(eval_mode="pass_at_1")
+    is_correct, is_partially_correct, has_correct_format = evaluate_rl.score_responses(
+        tmvp_config=config,
+        question="What is 2+2?",
+        responses=[
+            "<reasoning>2+2=5</reasoning><answer>5</answer>",
+            "<reasoning>2+2=6</reasoning><answer>6</answer>",
+        ],
+        answers=["4"],
+    )
+    self.assertAlmostEqual(is_correct, 0.0)
+    self.assertAlmostEqual(is_partially_correct, 0.0)
+    self.assertAlmostEqual(has_correct_format, 1.0)
+
+  @pytest.mark.cpu_only
+  def test_pass_at_1_all_correct(self):
+    """pass@1 with all correct samples returns 1.0."""
+    config = _make_config(eval_mode="pass_at_1")
+    is_correct, is_partially_correct, has_correct_format = evaluate_rl.score_responses(
+        tmvp_config=config,
+        question="What is 2+2?",
+        responses=[
+            "<reasoning>2+2=4</reasoning><answer>4</answer>",
+            "<reasoning>Simple: 4</reasoning><answer>4</answer>",
+        ],
+        answers=["4"],
+    )
+    self.assertAlmostEqual(is_correct, 1.0)
+    self.assertAlmostEqual(is_partially_correct, 1.0)
+    self.assertAlmostEqual(has_correct_format, 1.0)
+
+
 if __name__ == "__main__":
   unittest.main()
