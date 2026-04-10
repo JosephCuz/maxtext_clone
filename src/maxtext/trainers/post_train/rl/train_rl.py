@@ -90,10 +90,10 @@ def get_maxtext_model(config, devices=None):
   """
   Load MaxText model with Tunix adapter.
   # Note: pass the path to your scanned checkpoint for 'load_parameters_path'.
-  # To create a scanned checkpoint, you can use /maxtext/src/MaxText/checkpoint_conversion/to_maxtext.py and if
+  # To create a scanned checkpoint, you can use /maxtext/src/maxtext/checkpoint_conversion/to_maxtext.py and if
   # using Pathways, please set `USE_PATHWAYS=1` and use `$((1 - USE_PATHWAYS))` for storage flags:
   # export USE_PATHWAYS=1
-  # python src/MaxText/checkpoint_conversion/to_maxtext.py \
+  # python src/maxtext/checkpoint_conversion/to_maxtext.py \
   #  --model_name="gemma2-2b" \
   #  --base_output_directory="/path/to/your/output/directory" \
   #  --scan_layers=True \
@@ -121,7 +121,6 @@ def get_dataset(
     raise ValueError("dataset_name must be provided")
 
   import datasets  # pylint: disable=import-outside-toplevel
-
   if data_files is None:
     data = datasets.load_dataset(dataset_name, split=split, cache_dir=data_dir)
     if tmvp_config.debug.rl:
@@ -337,8 +336,6 @@ def prepare_datasets(trainer_config, model_tokenizer):
       "open-r1/OpenR1-Math-220k",
       "bethgelab/CuratedThoughts",
   ] and eval_dataset_name == trainer_config.dataset_name:
-    import datasets  # pylint: disable=import-outside-toplevel
-
     splits = prepare_train_and_eval_dataset(trainer_config)
     template_config = load_template_from_file(trainer_config.chat_template_path)
 
@@ -552,10 +549,6 @@ def create_rl_components(
               "hf_overrides": trainer_config.vllm_hf_overrides,
               "enable_expert_parallel": sampler_config.rollout_expert_parallelism > 1,
               "enable_prefix_caching": True,  # Enable prefix caching to speed up generation for long prompts
-              #"max-num-seqs": 128,
-              #"max-num-batched-tokens": 4096,
-              #"max-num-seqs": 256,
-              #"max-num-batched-tokens": 4096,
           },
           rollout_vllm_sampling_kwargs={
               "stop": trainer_config.stop_strings,
@@ -604,8 +597,6 @@ def create_rl_components(
   reward_fns = [  # type: ignore
       make_reward_fn(utils_rl.match_format_exactly),
       make_reward_fn(utils_rl.match_format_approximately),
-      # TODO(atwigg): comment out to simplify reward and overlap with check_numbers
-      #make_reward_fn(utils_rl.check_answer),
       make_reward_fn(utils_rl.check_numbers),
   ]
 

@@ -14,12 +14,9 @@
 
 # pylint: disable=bare-except, consider-using-generator, chained-comparison, broad-exception-caught
 """RL Utils Module."""
-import concurrent
 import itertools
 import json
 import re
-import uuid
-from etils import epath
 import uuid
 from etils import epath
 import optax
@@ -66,27 +63,6 @@ def math_verify_func(items, timeout=5, tmvp_config=None):
       timeout=timeout,
       num_procs=num_procs,
       log_fn=max_logging.log,
-  )
-
-
-def verify_math(golds, predictions):
-  """Runs mathematical expression evaluation on ground-truth and predictions."""
-
-  extracted_predictions = list(
-      itertools.chain.from_iterable(parse(pred, PRED_EXTRACTION_TARGET, parsing_timeout=None) for pred in predictions)
-  )
-  extracted_golds = list(
-      itertools.chain.from_iterable(parse(gold, GOLD_EXTRACTION_TARGET, parsing_timeout=None) for gold in golds)
-  )
-  # If no predictions or golds were extracted, return 0.0
-  if not extracted_predictions or not extracted_golds:
-    return 0.0
-
-  return max(
-      [
-          (1.0 if any(verify(gold, pred, timeout_seconds=None) for gold in extracted_golds) else 0.0)
-          for pred in extracted_predictions
-      ]
   )
 
 
@@ -535,8 +511,10 @@ def check_correctness(extracted_response, acceptable_answers, tmvp_config):
   # Check exact correctness first
   for answer in acceptable_answers:
     norm_answers.append(preprocess_math_string(dataset_name, answer))
-  is_correct = verify_math([boxed(norm_answer) for norm_answer in norm_answers], [boxed(norm_response)]) > 0.1
-  if is_correct:
+
+  math_verify_queue = [(0, [boxed(norm_answer) for norm_answer in norm_answers], [boxed(norm_response)])]
+  math_verify_results = math_verify_func(math_verify_queue, tmvp_config=tmvp_config, log_fn=max_logging.log)
+  if math_verify_results[0] > 0.1:
     return True, True  # Exact correctness implies partial correctness
 
   # Check partial correctness if values can be extracted (within 10%)
