@@ -17,18 +17,14 @@
 import unittest
 from unittest import mock
 import grain
+import os
 import pytest
 from types import SimpleNamespace
 import jax
 
+from maxtext.trainers.post_train.rl import train_rl
 
 pytestmark = [pytest.mark.post_training]
-
-# Same as in rl_utils_test.py.
-train_rl = pytest.importorskip(
-    "maxtext.trainers.post_train.rl.train_rl",
-    reason="Tunix is not installed on the GPU image",
-)
 
 
 def _get_mock_devices(devices_per_slice, num_slices=1):
@@ -365,6 +361,103 @@ class TrainRLTest(unittest.TestCase):
       self.assertEqual(len(test_batch["prompts"]), 1)
       self.assertEqual(test_batch["prompts"][0], "short")
 
+  @pytest.mark.cpu_only
+  @mock.patch("datasets.load_dataset")
+  def test_prepare_datasets_with_split(self, mock_load):
+    mock_ds = mock.MagicMock()
+    mock_split_result = {
+        "train": [{"question":"q1", "answer":"a1"}, {"question":"q2", "answer":"a2"}],
+        "test": [{"question":"q3", "answer":"a3"}]
+    }
+    mock_ds.train_test_split.return_value = mock_split_result
+    mock_load.return_value = mock_ds
+    mock_config = SimpleNamespace(
+        dataset_name="open-r1/OpenR1-Math-220k",
+        eval_dataset_name="open-r1/OpenR1-Math-220k",
+        train_split="train",
+        hf_train_files="hf://open-r1/OpenR1-Math-220k/data/dummy.parquet",
+        chat_template_path="maxtext/examples/chat_templates/gsm8k_rl.json",
+        data_shuffle_seed=42,
+        num_batches=1,
+        batch_size=5,
+        train_fraction=1.0,
+        num_epoch=1,
+        num_test_batches=1,
+        test_batch_start_index=0,
+        rl=SimpleNamespace(use_agentic_rollout=False),
+        reasoning_start_token="<reasoning>",
+        reasoning_end_token="</reasoning>",
+        solution_start_token="<answer>",
+        solution_end_token="</answer>",
+        max_prefill_predict_length=256,
+    )
+
+    train_ds, test_ds = train_rl.prepare_datasets(
+        trainer_config=mock_config,
+        model_tokenizer=mock.MagicMock(),
+    )
+
+    mock_load.assert_called_once_with(
+        "parquet",
+        data_files={mock_config.train_split: mock_config.hf_train_files},
+        split=mock_config.train_split,
+    )
+    mock_ds.train_test_split.assert_called_once_with(test_size=0.05, seed=mock_config.data_shuffle_seed)
+    train_batches, test_batches = list(train_ds), list(test_ds)
+    total_train_examples = sum(len(batch["question"]) for batch in train_batches)
+    assert total_train_examples == 2
+    total_test_examples = sum(len(batch["question"]) for batch in test_batches)
+    assert total_test_examples == 1
+
+  @pytest.mark.cpu_only
+  @mock.patch("datasets.load_dataset")
+  def test_prepare_datasets_without_split(self, mock_load):
+    mock_ds = mock.MagicMock()
+    mock_load.return_value = mock_ds
+    mock_config = SimpleNamespace(
+        dataset_name="openai/gsm8k",
+        eval_dataset_name="openai/gsm8k",
+        train_split="train",
+        eval_split="test",
+        hf_train_files="hf://openai/gsm8k/data/dummy.parquet",
+        hf_eval_files="hf://openai/gsm8k/data/dummy.parquet",
+        chat_template_path="maxtext/examples/chat_templates/gsm8k_rl.json",
+        data_shuffle_seed=42,
+        num_batches=1,
+        batch_size=5,
+        train_fraction=1.0,
+        num_epoch=1,
+        num_test_batches=1,
+        test_batch_start_index=0,
+        rl=SimpleNamespace(use_agentic_rollout=False),
+        reasoning_start_token="<reasoning>",
+        reasoning_end_token="</reasoning>",
+        solution_start_token="<answer>",
+        solution_end_token="</answer>",
+        max_prefill_predict_length=256,
+    )
+
+    _, _ = train_rl.prepare_datasets(
+        trainer_config=mock_config,
+        model_tokenizer=mock.MagicMock(),
+    )
+
+    expected_calls = [
+        mock.call(
+            "parquet",
+            data_files={mock_config.train_split: mock_config.hf_train_files},
+            split=mock_config.train_split,
+            cache_dir=f"{os.path.expanduser("~")}/data/train",
+        ),
+        mock.call(
+            "parquet",
+            data_files={mock_config.eval_split: mock_config.hf_eval_files},
+            split=mock_config.eval_split,
+            cache_dir=f"{os.path.expanduser("~")}/data/test",
+        )
+    ]
+    mock_load.assert_has_calls(expected_calls, any_order=True)
+    assert mock_load.call_count == len(expected_calls)
 
 if __name__ == "__main__":
   unittest.main()

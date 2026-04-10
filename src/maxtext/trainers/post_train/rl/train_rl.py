@@ -127,7 +127,7 @@ def get_dataset(
   else:  # data_files have been provided, useful for using slices of large datasets like nvidia/OpenMathInstruct-2
     data = datasets.load_dataset(
         "parquet",
-        data_files={tmvp_config.train_split: data_files},
+        data_files={split: data_files},
         split=split,
         cache_dir=data_dir,
     )
@@ -288,7 +288,6 @@ def get_max_train_steps(trainer_config):
 
 def prepare_train_and_eval_dataset(
     trainer_config,
-    seed: int = 42,
     test_size: float = 0.05,
 ):
   """Load and split the dataset into train and validation sets using HF's train_test_split."""
@@ -307,7 +306,7 @@ def prepare_train_and_eval_dataset(
     original_ds = original_ds.filter(lambda x: x.get("problem_type") == "has_answer_extracted")
 
   # Split into train and validation sets using HF's train_test_split
-  split_ds = original_ds.train_test_split(test_size=test_size, seed=seed)
+  split_ds = original_ds.train_test_split(test_size=test_size, seed=trainer_config.data_shuffle_seed)
 
   return {
       "train": split_ds["train"],
@@ -318,12 +317,8 @@ def prepare_train_and_eval_dataset(
 def prepare_datasets(trainer_config, model_tokenizer):
   """Setup and return train and test datasets."""
   home = os.path.expanduser("~") + "/"
-  train_data_dir = f"{home}/data/train"
-  test_data_dir = f"{home}/data/test"
-  if not os.path.exists(train_data_dir):
-    os.makedirs(train_data_dir)
-  if not os.path.exists(test_data_dir):
-    os.makedirs(test_data_dir)
+  train_data_dir = f"{home}data/train"
+  test_data_dir = f"{home}data/test"
 
   # Prepare train and test data from training data for certain datasets
   eval_dataset_name = getattr(trainer_config, "eval_dataset_name", None)
