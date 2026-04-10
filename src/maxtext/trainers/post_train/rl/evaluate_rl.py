@@ -110,68 +110,69 @@ def score_responses(tmvp_config, question, responses, answers, eval_mode="pass")
     max_logging.log(f"Evaluation Responses: {responses}")
     max_logging.log("========================================")
 
-  is_correct = False
-  is_partially_correct = False
-  has_correct_format = False
+  match_format = utils_rl.get_match_format_regex(tmvp_config)
+
+  extracted_responses = []
+  for response in responses:
+    extracted_response = utils_rl.extract_answer(response, tmvp_config)
+    extracted_responses.append(extracted_response)
+
+  if not extracted_responses:
+    return False, False, False
 
   if eval_mode == "maj":
-    extracted_answers = []
-    for response in responses:
-      match_format = utils_rl.get_match_format_regex(tmvp_config)
-      if match_format.search(response) is not None:
-        has_correct_format = True
+    # extract the single-most frequent response
+    counter = collections.Counter(extracted_responses)
+    majority_response = counter.most_common(1)[0][0]
+    if tmvp_config.debug.rl:
+      max_logging.log(f"Majority Response: {majority_response} (Count: {counter[majority_response]})")
+      # temporarily, log other answers as well
+      # sort the counter values and print all
+      for ans, count in counter.most_common():
+        max_logging.log(f"Answer: {ans} (Count: {count})")
 
-      extracted_response = utils_rl.extract_answer(response, tmvp_config)
-      extracted_answers.append(extracted_response)
-
-    if not extracted_answers:
-      return False, False, False
-
-    counter = collections.Counter(extracted_answers)
-    majority_answer = counter.most_common(1)[0][0]
+    # Check the format for the majority_response
+    has_correct_format = False
+    for idx, extracted_response in enumerate(extracted_responses):
+      if extracted_response == majority_response:
+        if match_format.search(responses[idx]) is not None:
+          has_correct_format = True
+          break
 
     try:
-      is_correct, is_partially_correct = utils_rl.check_correctness(majority_answer, answers, tmvp_config)
+      is_correct, is_partially_correct = utils_rl.check_correctness(majority_response, answers, tmvp_config)
       if tmvp_config.debug.rl:
-        max_logging.log(f"Majority Answer: {majority_answer} (Count: {counter[majority_answer]})")
-        # temporarily, log other answers as well
-        # sort the counter values and print all
-        for ans, count in counter.most_common():
-          max_logging.log(f"Answer: {ans} (Count: {count})")
-
+        max_logging.log(f"Result has_correct_format: {has_correct_format}")
         max_logging.log(f"Result is_correct: {is_correct}")
         max_logging.log(f"Result is_partially_correct: {is_partially_correct}")
+      return is_correct, is_partially_correct, has_correct_format
     except Exception as e:
       if tmvp_config.debug.rl:
         max_logging.log(f"Evaluation Exception on majority answer: {e}")
         max_logging.log("SKIPPED")
 
-    return is_correct, is_partially_correct, has_correct_format
+  if eval_mode == "pass":
+    for idx, response in enumerate(responses):
+      has_correct_format = False
+      if match_format.search(response) is not None:
+        has_correct_format = True
 
-  for response in responses:
-    match_format = utils_rl.get_match_format_regex(tmvp_config)
-    if match_format.search(response) is not None:
-      has_correct_format = True
+      # Check exact and partial correctness (within 10%)
+      try:
+        is_correct, is_partially_correct = utils_rl.check_correctness(extracted_responses[idx], answers, tmvp_config)
+        if tmvp_config.debug.rl:
+          max_logging.log(f"Result is_correct: {is_correct}")
+          max_logging.log(f"Result is_partially_correct: {is_partially_correct}")
+      except Exception as e:
+        if tmvp_config.debug.rl:
+          max_logging.log(f"Evaluation Exception: {e}")
+          max_logging.log("SKIPPED")
 
-    extracted_response = utils_rl.extract_answer(response, tmvp_config)
+      # Early exit if all criteria are met
+      if is_correct and is_partially_correct and has_correct_format:
+        return is_correct, is_partially_correct, has_correct_format
 
-    # Check exact and partial correctness (within 10%)
-    try:
-      is_correct, is_partially_correct = utils_rl.check_correctness(extracted_response, answers, tmvp_config)
-      if tmvp_config.debug.rl:
-        max_logging.log(f"Result is_correct: {is_correct}")
-        max_logging.log(f"Result is_partially_correct: {is_partially_correct}")
-    except Exception as e:
-      if tmvp_config.debug.rl:
-        max_logging.log(f"Evaluation Exception: {e}")
-        max_logging.log("SKIPPED")
-
-    # Early exit if all criteria are met
-    if is_correct and is_partially_correct and has_correct_format:
-      break
-
-  return is_correct, is_partially_correct, has_correct_format
-
+  return False, False, False
 
 def evaluate(
     tmvp_config,
