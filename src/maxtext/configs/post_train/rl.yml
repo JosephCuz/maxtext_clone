@@ -190,10 +190,10 @@ reward_ratio_guess_to_answer_low: 0.0
 penalty_incorrect_format: 0.0
 penalty_incorrect_answer: 0.0
 
-# ====== math_verify grading pool ======
-# Per-item wall-clock timeout (seconds) for math_verify grading.
+# ====== Configuration for math_verify Pool ======
+# Per-item wall-clock timeout (seconds) for math_verify
 math_verify_timeout: 15
-# Max worker processes for the math_verify pool. null ⇒ min(batch_size, cpu_count()).
+# Max worker processes for the math_verify pool. null ⇒ min(batch_size, cpu_count())
 math_verify_num_procs: null
 
 # ====== Special tokens/templates for GSM8K reasoning ======
@@ -206,8 +206,8 @@ skip_jax_distributed_system: True
 
 # # TODO(@mazumdera): fix this
 # Dataset Configuration
-dataset_name: 'gsm8k' # huggingface:open-r1/DAPO-Math-17k-Processed
-eval_dataset_name: 'gsm8k' # huggingface:BytedTsinghua-SIA/AIME-2024
+dataset_name: 'gsm8k' # open-r1/DAPO-Math-17k-Processed
+eval_dataset_name: 'gsm8k' # BytedTsinghua-SIA/AIME-2024
 train_split: 'train'
 eval_split: 'test'
 tokenizer_type: 'huggingface'

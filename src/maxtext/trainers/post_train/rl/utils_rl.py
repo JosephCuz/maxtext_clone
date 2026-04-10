@@ -23,22 +23,12 @@ import optax
 import numpy as np
 
 from math_verify.parser import ExprExtractionConfig, LatexExtractionConfig
-from math_verify import parse, verify
+from math_verify import parse
 
 from tunix.rl.agentic.parser.chat_template_parser import parser as agentic_chat_template_parser
 
 from maxtext.trainers.post_train.rl.math_verify_pool import math_verify_pool
 from maxtext.utils import max_logging
-
-GOLD_EXTRACTION_TARGET = (
-    ExprExtractionConfig(),
-    LatexExtractionConfig(),
-)
-
-PRED_EXTRACTION_TARGET = (
-    ExprExtractionConfig(),
-    LatexExtractionConfig(),
-)
 
 
 def math_verify_func(items, timeout=5, tmvp_config=None):
@@ -480,10 +470,11 @@ def check_numbers(prompts, completions, answer, tmvp_config, **kargs):
         f"Answer: {answer[0]}\n"
         f"Response: {completions[0]}\n"
         f"Extracted: {extracted_responses[0]}\n"
-        f"Reward: {scores[0]}\n"
+        f"Reward Score: {scores[0]}\n"
         "END ==============================\n"
     )
     log_file.write_text(log_content)
+
   return scores
 
 
@@ -508,29 +499,30 @@ def check_correctness(extracted_response, acceptable_answers, tmvp_config):
   norm_answers = []
   dataset_name = tmvp_config.eval_dataset_name if tmvp_config.eval_dataset_name else tmvp_config.dataset_name
   norm_response = preprocess_math_string(dataset_name, extracted_response)
-  # Check exact correctness first
   for answer in acceptable_answers:
     norm_answers.append(preprocess_math_string(dataset_name, answer))
 
+  # Check exact correctness first
   math_verify_queue = [(0, [boxed(norm_answer) for norm_answer in norm_answers], [boxed(norm_response)])]
-  math_verify_results = math_verify_func(math_verify_queue, tmvp_config=tmvp_config, log_fn=max_logging.log)
+  math_verify_results = math_verify_func(math_verify_queue, tmvp_config=tmvp_config)
   if math_verify_results[0] > 0.1:
     return True, True  # Exact correctness implies partial correctness
 
   # Check partial correctness if values can be extracted (within 10%)
   is_partially_correct = False
   try:
-    predictions = parse(boxed(norm_response), PRED_EXTRACTION_TARGET, parsing_timeout=None)
+    predictions = parse(boxed(norm_response), (ExprExtractionConfig(), LatexExtractionConfig()))
     golds = list(
         itertools.chain.from_iterable(
-            parse(boxed(norm_answer), GOLD_EXTRACTION_TARGET, parsing_timeout=None) for norm_answer in norm_answers
+            parse(boxed(norm_answer), (ExprExtractionConfig(), LatexExtractionConfig())) for norm_answer in norm_answers
         )
     )
     is_partially_correct = any(
         0.9 <= (float(pred) + EPSILON) / (float(gold) + EPSILON) <= 1.1 for pred in predictions for gold in golds
     )
   except:
-    pass
+    if tmvp_config.debug.rl:
+      max_logging.log(f"check_correctness failed for extracted response: {extracted_response} and answers: {acceptable_answers}")
 
   return False, is_partially_correct
 
@@ -693,7 +685,7 @@ def process_data(dataset_name, model_tokenizer, template_config, tmvp_config, x)
       # list of acceptable answers passed to reward functions
       "answer": json.dumps(
           processed_answer
-      ),  # json.dumps to string-encode the list to prevent grain from flattening it while batching
+      ),  # string-encode the list to prevent grain from flattening it while batching
   }
 
 

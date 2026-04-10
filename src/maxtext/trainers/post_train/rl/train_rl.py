@@ -48,6 +48,7 @@ from functools import wraps
 from typing import Sequence
 
 import collections
+import datasets
 import grain
 import jax
 import json
@@ -74,7 +75,6 @@ from tunix.sft import metrics_logger, profiler
 os.environ["SKIP_JAX_PRECOMPILE"] = "0"
 os.environ["PHASED_PROFILING_DIR"] = "gs://mazumdera-bucket-tpu-prod-env-automated/qwen3-30b/0403"
 os.environ["TOKENIZERS_PARALLELISM"] = "0"
-# os.environ["TUNIX_DEBUG_REWARDS"] = "1"
 
 from maxtext.configs import pyconfig
 from maxtext.utils.globals import MAXTEXT_CONFIGS_DIR
@@ -120,7 +120,6 @@ def get_dataset(
   if dataset_name is None:
     raise ValueError("dataset_name must be provided")
 
-  import datasets  # pylint: disable=import-outside-toplevel
   if data_files is None:
     data = datasets.load_dataset(dataset_name, split=split, cache_dir=data_dir)
     if tmvp_config.debug.rl:
@@ -293,8 +292,6 @@ def prepare_train_and_eval_dataset(
     test_size: float = 0.05,
 ):
   """Load and split the dataset into train and validation sets using HF's train_test_split."""
-  import datasets  # pylint: disable=import-outside-toplevel
-
   max_logging.log(
       "WARNING: For reproducible experiments, preprocess the dataset once and "
       "define your own HfDataset subclass that directly uses the preprocessed datasets."
@@ -359,6 +356,9 @@ def prepare_datasets(trainer_config, model_tokenizer):
         )
     )
   else:
+    if not eval_dataset_name:
+      eval_dataset_name = trainer_config.dataset_name
+
     train_dataset = get_dataset(
         model_tokenizer,
         trainer_config,
@@ -367,10 +367,6 @@ def prepare_datasets(trainer_config, model_tokenizer):
         data_files=trainer_config.hf_train_files,
         dataset_name=trainer_config.dataset_name,
     )
-
-    eval_dataset_name = getattr(trainer_config, "eval_dataset_name", None)
-    if not eval_dataset_name:
-      eval_dataset_name = trainer_config.dataset_name
 
     test_dataset = get_dataset(
         model_tokenizer,
@@ -402,6 +398,7 @@ def prepare_datasets(trainer_config, model_tokenizer):
 
   train_dataset = train_dataset.to_iter_dataset().batch(trainer_config.batch_size)
 
+  # TODO (sjsurbhi): Do not load test_dataset when num_test_batches=0
   test_dataset = test_dataset.filter(_filter_long_prompts)
   test_dataset = test_dataset[
       trainer_config.test_batch_start_index : trainer_config.num_test_batches * trainer_config.batch_size
@@ -464,7 +461,6 @@ def create_rl_components(
   rollout_micro_batch_size = (
       None if trainer_config.rollout_micro_batch_size == -1 else trainer_config.rollout_micro_batch_size
   )
-
 
   # Setup metrics logging
   metrics_logging_options = metrics_logger.MetricsLoggerOptions(
@@ -730,7 +726,6 @@ def rl_train(trainer_config, sampler_config, trainer_devices, sampler_devices):
       num_passes=trainer_config.num_eval_passes,
       corr_lst=trainer_config.eval_corr_lst,
       make_lst=trainer_config.eval_make_lst,
-      eval_mode=getattr(trainer_config, "eval_mode", "pass"),
   )
   max_logging.warning(f"Pre RL Training: {corr=}, {total=}, {accuracy=}%, {partial_accuracy=}%," f" {format_accuracy=}%")
 
@@ -760,7 +755,6 @@ def rl_train(trainer_config, sampler_config, trainer_devices, sampler_devices):
       num_passes=trainer_config.num_eval_passes,
       corr_lst=trainer_config.eval_corr_lst,
       make_lst=trainer_config.eval_make_lst,
-      eval_mode=getattr(trainer_config, "eval_mode", "pass"),
   )
   max_logging.warning(f"Post RL Training: {corr=}, {total=}, {accuracy=}%, {partial_accuracy=}%," f" {format_accuracy=}%")
 

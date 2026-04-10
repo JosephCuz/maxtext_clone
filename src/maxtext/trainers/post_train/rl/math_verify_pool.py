@@ -1,4 +1,4 @@
-# Copyright 2025 Google LLC
+# Copyright 2023-2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -20,18 +20,8 @@ heavy import here would defeat the point of process isolation.
 
 Workers run on CPU only — `silent_worker_init` is set as the Pool initializer
 so that JAX/XLA never tries to grab the accelerator from inside a grader
-worker, AND so that math_verify (which pulls in sympy, latex2sympy2, antlr,
-and transitively tensorflow) is imported exactly once per worker process at
+worker, math_verify is imported exactly once per worker process at
 startup rather than on every grading call.
-
-A single module-level Pool is created lazily on the first call and reused
-across all subsequent calls. This is critical: spawning a fresh pool per
-batch costs ~5–10 s of cold-start latency per worker (the math_verify import
-chain is heavy), which would otherwise blow past the per-item timeout on
-every batch.
-
-If any item times out — implying a worker is stuck inside sympy and cannot
-be reused — the pool is torn down and rebuilt on the next call.
 """
 
 import atexit
@@ -42,9 +32,6 @@ import os
 # Module-level persistent pool state.
 _POOL = None
 _POOL_NUM_PROCS = None
-# Sensible default cap. TPU hosts often have 96+ logical CPUs; spawning that
-# many Python interpreters all importing math_verify simultaneously thrashes
-# memory and is much slower than a small pool.
 _DEFAULT_MAX_PROCS = 8
 
 
@@ -52,8 +39,7 @@ def silent_worker_init():
   """Pool initializer: hide accelerators and pre-import math_verify.
 
   Runs once per worker immediately after spawn. The env vars must be set
-  BEFORE math_verify (and its transitive sympy / tensorflow imports) load,
-  so they go first. Then we eagerly import math_verify so the *first* real
+  BEFORE math_verify load. Then we eagerly import math_verify so the first real
   grading call doesn't pay multi-second cold-start latency inside the
   per-item timeout.
   """
@@ -86,7 +72,7 @@ def silent_worker_init():
 
 
 def _verify_math_worker(golds, predictions):
-  """Worker-side grader. math_verify is already imported by the initializer."""
+  """Worker-side math_verify grader."""
   try:
     from math_verify import parse, verify
     from math_verify.parser import ExprExtractionConfig, LatexExtractionConfig
@@ -150,11 +136,10 @@ def math_verify_pool(items, timeout=15, num_procs=None, log_fn=None):
   """Grade a batch of (idx, golds, predictions) items in spawned CPU workers.
 
   Uses a persistent module-level pool. The first call pays the spawn +
-  math_verify-import cost (~5–10 s per worker, in parallel); subsequent
-  calls reuse warm workers and grade in milliseconds.
+  math_verify-import cost; subsequent calls reuse warm workers and grade.
 
   Args:
-    items: list of (gen_idx, golds, predictions) tuples. `gen_idx` is unused
+    items: list of (idx, golds, predictions) tuples. `idx` is unused
       here but preserved for caller-side bookkeeping; results are returned in
       the same order as `items`.
     timeout: per-item wall-clock timeout in seconds. Items that exceed this
@@ -204,7 +189,7 @@ def math_verify_pool(items, timeout=15, num_procs=None, log_fn=None):
         results[i] = 0.0
   finally:
     # If anything timed out, the worker that owned that task may still be
-    # stuck inside sympy. Tear the pool down so the next call gets fresh
+    # stuck. Tear the pool down so the next call gets fresh
     # workers; the cold-start cost is amortized over the next batch.
     if saw_timeout:
       _shutdown_pool()

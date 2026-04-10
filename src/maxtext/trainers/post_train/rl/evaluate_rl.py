@@ -88,7 +88,7 @@ def generate_responses(
   return multiple_call_responses
 
 
-def score_responses(tmvp_config, question, responses, answers, eval_mode="pass"):
+def score_responses(tmvp_config, question, responses, answers):
   """
   Score a set of responses for a single question.
 
@@ -97,7 +97,6 @@ def score_responses(tmvp_config, question, responses, answers, eval_mode="pass")
       question: The evaluation question
       responses: List of generated responses for this question
       answers: List of acceptable answers for this question
-      eval_mode: The evaluation mode to use ("pass" for pass@K, "maj" for maj@K)
 
   Returns:
       Tuple of (is_correct, is_partially_correct, has_correct_format)
@@ -110,6 +109,7 @@ def score_responses(tmvp_config, question, responses, answers, eval_mode="pass")
     max_logging.log(f"Evaluation Responses: {responses}")
     max_logging.log("========================================")
 
+  eval_mode = getattr(tmvp_config, "eval_mode", "pass")
   match_format = utils_rl.get_match_format_regex(tmvp_config)
 
   extracted_responses = []
@@ -145,15 +145,16 @@ def score_responses(tmvp_config, question, responses, answers, eval_mode="pass")
         max_logging.log(f"Result has_correct_format: {has_correct_format}")
         max_logging.log(f"Result is_correct: {is_correct}")
         max_logging.log(f"Result is_partially_correct: {is_partially_correct}")
-      return is_correct, is_partially_correct, has_correct_format
     except Exception as e:
+      is_correct, is_partially_correct = False, False
       if tmvp_config.debug.rl:
         max_logging.log(f"Evaluation Exception on majority answer: {e}")
         max_logging.log("SKIPPED")
+    return is_correct, is_partially_correct, has_correct_format
 
   if eval_mode == "pass":
     for idx, response in enumerate(responses):
-      has_correct_format = False
+      is_correct, is_partially_correct, has_correct_format = False, False, False
       if match_format.search(response) is not None:
         has_correct_format = True
 
@@ -181,7 +182,6 @@ def evaluate(
     num_passes=1,
     corr_lst=False,
     make_lst=False,
-    eval_mode=None,
 ):
   """
   Computes accuracy and percentage of outputs matching the format.
@@ -193,14 +193,10 @@ def evaluate(
       num_passes: Number of generation passes
       corr_lst: If True, only include correct responses in the list
       make_lst: If True, return a list of (question, answer, responses)
-      eval_mode: Override for the evaluation mode ("pass" or "maj").
 
   Returns:
       Tuple of statistics and optionally the response list
   """
-  if eval_mode is None:
-    eval_mode = getattr(tmvp_config, "eval_mode", "pass")
-
   response_lst = []
   corr = 0
   partially_corr = 0
@@ -229,7 +225,6 @@ def evaluate(
           question=question,
           responses=responses,
           answers=answer,
-          eval_mode=eval_mode,
       )
 
       # Update counters
