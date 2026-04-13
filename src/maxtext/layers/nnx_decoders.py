@@ -509,62 +509,51 @@ class NNXDecoder(nnx.Module):
       stacked_params = jax.tree.map(lambda x: jnp.moveaxis(x, 0, scan_axis), stacked_params)
 
     def _add_scan_metadata(state, axis):
-      import dataclasses
-      
+
+      def _insert_axis(sharding_tuple, ax, name):
+        """Insert scan axis name into a logical-axis sharding tuple."""
+        if isinstance(sharding_tuple, str):
+          sharding_tuple = (sharding_tuple,)
+        if isinstance(sharding_tuple, tuple):
+          lst = list(sharding_tuple)
+          if name not in lst:
+            lst.insert(ax, name)
+            return tuple(lst)
+        return sharding_tuple
+
       def _update_leaf(leaf):
-        # Identify VariableState regardless of import namespace bindings
-        if isinstance(leaf, nnx.VariableState) or type(leaf).__name__ == "VariableState":
-          
-          def _patch_sharding(val):
-            if isinstance(val, str):
-              val = (val,)
-            if isinstance(val, tuple):
-              l = list(val)
-              if metadata_axis_name not in l:
-                l.insert(axis, metadata_axis_name)
-                return tuple(l)
-            return val
+        if not (isinstance(leaf, nnx.Variable) or type(leaf).__name__ in ("Variable", "VariableState", "Param")):
+          return leaf
 
-          changes = {}
-          # Explicitly patch core sharding attributes
-          for key in ["sharding", "out_sharding", "kernel_axes"]:
-            if hasattr(leaf, key):
-              val = getattr(leaf, key)
-              if val is not None:
-                changes[key] = _patch_sharding(val)
+        # Read metadata via get_metadata() — the authoritative source for
+        # logical-axis annotations (stored under 'out_sharding').
+        metadata = leaf.get_metadata() if callable(getattr(leaf, "get_metadata", None)) else {}
+        changes = {}
 
-          # Update the internal metadata dictionary if it's utilized
-          if hasattr(leaf, "metadata") and isinstance(leaf.metadata, dict):
-            for key in ["sharding", "out_sharding", "kernel_axes"]:
-              if key in leaf.metadata and leaf.metadata[key] is not None:
-                leaf.metadata[key] = _patch_sharding(leaf.metadata[key])
-            leaf.metadata[nnx.PARTITION_NAME] = metadata_axis_name
-            leaf.metadata["param_scan_axis"] = axis
+        if "out_sharding" in metadata and isinstance(metadata["out_sharding"], tuple):
+          changes["out_sharding"] = _insert_axis(metadata["out_sharding"], axis, metadata_axis_name)
 
-          # Strategy 1: Attempt native replace if exposed
-          if hasattr(leaf, "replace") and callable(leaf.replace):
-            try:
-              return leaf.replace(**changes)
-            except Exception:
-              pass
-              
-          # Strategy 2: Attempt standard dataclass cloning
-          if dataclasses.is_dataclass(leaf):
-            try:
-              return dataclasses.replace(leaf, **changes)
-            except Exception:
-              pass
-              
-          # Strategy 3: Fallback to in-place mutation to ensure specs take effect
-          for k, v in changes.items():
-            try:
-              setattr(leaf, k, v)
-            except Exception:
-              pass
+        if not changes:
+          return leaf
+
+        # Use Variable.replace (aliased as copy) to create a patched Variable.
+        if hasattr(leaf, "replace") and callable(leaf.replace):
+          try:
+            return leaf.replace(**changes)
+          except Exception:
+            pass
+
+        # Fallback: mutate _var_metadata directly.
+        if hasattr(leaf, "_var_metadata") and isinstance(leaf._var_metadata, dict):
+          leaf._var_metadata.update(changes)
 
         return leaf
 
-      return jax.tree.map(_update_leaf, state, is_leaf=lambda x: isinstance(x, nnx.VariableState) or type(x).__name__ == "VariableState")
+      return jax.tree.map(
+          _update_leaf,
+          state,
+          is_leaf=lambda x: isinstance(x, nnx.Variable) or type(x).__name__ in ("Variable", "VariableState", "Param"),
+      )
 
     stacked_params = _add_scan_metadata(stacked_params, scan_axis)
     stacked_rest = _add_scan_metadata(stacked_rest, 0)
