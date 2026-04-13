@@ -91,7 +91,7 @@ from orbax.checkpoint import type_handlers
 from safetensors import safe_open
 
 
-absl.logging.set_verbosity(absl.logging.INFO)  # for max_logging.log
+absl.logging.set_verbosity(absl.logging.INFO)  # for max_logging.log.
 
 
 class LazyHFLoader:
