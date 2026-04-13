@@ -89,6 +89,7 @@ def verify_math_worker(golds, predictions):
     if not extracted_predictions or not extracted_golds:
       return 0.0
 
+    print("Calling verify for extracted_golds: ", extracted_golds, " and predictions: ", extracted_predictions, " golds: ", golds, " predictions: ", predictions)
     return max(
         (1.0 if any(verify(gold, pred, timeout_seconds=None) for gold in extracted_golds) else 0.0)
         for pred in extracted_predictions
@@ -147,6 +148,8 @@ def math_verify_pool(items, timeout=15, num_procs=None, log_fn=None):
   if not items:
     return []
 
+  print(f"math_verify_pool called for {len(items)} items")
+
   cpu_count = multiprocessing.cpu_count()
   if num_procs is None:
     num_procs = min(_DEFAULT_MAX_PROCS, len(items), cpu_count)
@@ -154,6 +157,7 @@ def math_verify_pool(items, timeout=15, num_procs=None, log_fn=None):
     num_procs = max(1, min(num_procs, len(items), cpu_count))
 
   results = [0.0] * len(items)
+  cnt = 0
   pool = _get_pool(num_procs)
   saw_timeout = False
   try:
@@ -161,19 +165,19 @@ def math_verify_pool(items, timeout=15, num_procs=None, log_fn=None):
     for i, job in enumerate(jobs):
       try:
         results[i] = float(job.get(timeout=timeout))
+        cnt += 1
       except multiprocessing.TimeoutError:
         if log_fn is not None:
           log_fn(f"math_verify_pool timed out for golds: {items[i][1]} " f"and predictions: {items[i][2]}")
-        results[i] = 0.0
         saw_timeout = True
       except Exception as e:
         if log_fn is not None:
           log_fn(f"math_verify_pool failed ({e}) for golds: {items[i][1]} " f"and predictions: {items[i][2]}")
-        results[i] = 0.0
   finally:
     # If anything timed out, the worker that owned that task may still be
     # stuck. Tear the pool down so the next call gets fresh
     # workers; the cold-start cost is amortized over the next batch.
+    print("math_verify_pool exiting with results received for: ", cnt, " items")
     if saw_timeout:
       _shutdown_pool()
   return results
