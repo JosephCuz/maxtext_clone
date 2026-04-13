@@ -526,12 +526,16 @@ class NNXDecoder(nnx.Module):
           return leaf
 
         # Read metadata via get_metadata() — the authoritative source for
-        # logical-axis annotations (stored under 'out_sharding').
+        # logical-axis annotations. Flax >=0.12.5 uses 'out_sharding';
+        # older versions (e.g. 0.12.1 in CI) may still use 'sharding'.
         metadata = leaf.get_metadata() if callable(getattr(leaf, "get_metadata", None)) else {}
         changes = {}
 
-        if "out_sharding" in metadata and isinstance(metadata["out_sharding"], tuple):
-          changes["out_sharding"] = _insert_axis(metadata["out_sharding"], axis, metadata_axis_name)
+        # Check both key names for cross-version compatibility.
+        for key in ("out_sharding", "sharding"):
+          if key in metadata and isinstance(metadata[key], tuple):
+            changes[key] = _insert_axis(metadata[key], axis, metadata_axis_name)
+            break  # patch whichever key is present, not both
 
         if not changes:
           return leaf
@@ -805,7 +809,7 @@ class NNXDecoder(nnx.Module):
       )
     elif self.config.decoder_block == DecoderBlockType.QWEN3_NEXT:
       return functools.partial(
-          normalizations.Qwen3NextRMSNorm, num_features=num_features, shard_mode=self.config.shard_mode, rngs=rngs
+          normalizations.Qwen3NextRMSNorm, num_features=num_features, rngs=rngs
       )
     else:
       raise ValueError(f"Incorrect decoder_block name {self.config.decoder_block.value=}")
