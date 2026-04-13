@@ -472,13 +472,7 @@ class NNXDecoder(nnx.Module):
   def _create_scanned_layers(
       self, decoder_layer_class, length: int, metadata_axis_name: str, rngs: nnx.Rngs, **layer_kwargs
   ):
-    """Creates a scanned stack of layers using jax.lax.scan for memory-efficient initialization.
-
-    Uses jax.lax.scan instead of nnx.vmap to reduce peak memory during initialization.
-    With vmap, all layers' parameters are created simultaneously (O(N) peak memory).
-    With scan, parameters are created one layer at a time (O(1) peak intermediate memory),
-    which prevents OOM on memory-constrained devices like TPU v6e-4.
-    """
+    """Creates a scanned stack of layers using jax.lax.scan for memory-efficient initialization."""
     scan_axis = self.config.param_scan_axis
 
     # Fork rngs to get per-layer RNG states for scanning
@@ -490,9 +484,6 @@ class NNXDecoder(nnx.Module):
     rngs_graphdef, rngs_state = nnx.split(forked_rngs)
 
     # Create a reference layer to capture the module graph structure (graphdef).
-    # This layer's params are discarded — only the structure is kept.
-    # Must use the first slice of the forked rngs (not a dummy Rngs(0)) so the
-    # graphdef has the same number of RNG state leaves as the scan-created layers.
     first_rng_state = jax.tree.map(lambda x: x[0], rngs_state)
     ref_rngs = nnx.merge(rngs_graphdef, first_rng_state)
     ref_layer = decoder_layer_class(
@@ -502,8 +493,6 @@ class NNXDecoder(nnx.Module):
     del ref_layer
 
     # Sequentially create each layer's parameters via jax.lax.scan.
-    # The scan body is traced once; XLA executes it N times with different RNG keys,
-    # keeping only one layer's intermediate state alive at a time.
     def scan_body(carry, rng_state_slice):
       layer_rngs = nnx.merge(rngs_graphdef, rng_state_slice)
       layer = decoder_layer_class(
@@ -524,42 +513,41 @@ class NNXDecoder(nnx.Module):
       stacked_params = jax.tree.map(lambda x: jnp.moveaxis(x, 0, scan_axis), stacked_params)
 
     # Add partition metadata that nnx.vmap's transform_metadata would normally set.
-    # This metadata is read by variable_to_logically_partitioned() in initializers.py
-    # and by nnx.get_partition_spec() to produce correct sharding specs.
+    # This metadata is read by nnx.get_partition_spec() to produce correct sharding specs.
     def _add_scan_metadata(state, axis):
       def _update_leaf(leaf):
-        if isinstance(leaf, nnx.VariableState):
-          metadata = leaf.get_metadata()
-          metadata[nnx.PARTITION_NAME] = metadata_axis_name
-          metadata["param_scan_axis"] = axis
-
-          # Patch all sharding configurations in metadata so that nnx.get_partition_spec
-          # returns a 3D spec matching the actual 3D tensor rank, instead of the original 2D.
-          for key in ["out_sharding", "sharding", "kernel_axes"]:
-            if key in metadata and metadata[key] is not None:
-              val = metadata[key]
+        # Safely identify VariableState-like objects to update their metadata
+        if hasattr(leaf, "replace") and hasattr(leaf, "value"):
+          replace_kwargs = {}
+          if hasattr(leaf, "get_metadata"):
+            replace_kwargs.update(leaf.get_metadata())
+            
+          replace_kwargs[nnx.PARTITION_NAME] = metadata_axis_name
+          replace_kwargs["param_scan_axis"] = axis
+          
+          # Patch all sharding configurations in the state leaf to ensure 
+          # nnx.get_partition_spec returns a spec matching the updated 3D tensor rank.
+          for key in ["sharding", "out_sharding", "kernel_axes"]:
+            val = getattr(leaf, key, None)
+            if val is None and key in replace_kwargs:
+              val = replace_kwargs[key]
+              
+            if val is not None:
               if isinstance(val, str):
                 val = (val,)
               if isinstance(val, tuple):
-                sharding_list = list(val)
-                sharding_list.insert(axis, metadata_axis_name)
-                metadata[key] = tuple(sharding_list)
-
-          # Ensure the native 'sharding' property is also updated if it exists separately
-          replace_kwargs = dict(metadata)
-          if hasattr(leaf, "sharding") and leaf.sharding is not None:
-            val = leaf.sharding
-            if isinstance(val, str):
-              val = (val,)
-            if isinstance(val, tuple):
-              sharding_list = list(val)
-              sharding_list.insert(axis, metadata_axis_name)
-              replace_kwargs["sharding"] = tuple(sharding_list)
+                l = list(val)
+                # Safely insert the scan axis into the logical axes string
+                if metadata_axis_name not in l:
+                  insert_idx = min(axis, len(l))
+                  l.insert(insert_idx, metadata_axis_name)
+                  replace_kwargs[key] = tuple(l)
 
           return leaf.replace(**replace_kwargs)
         return leaf
 
-      return jax.tree.map(_update_leaf, state, is_leaf=lambda x: isinstance(x, nnx.VariableState))
+      # We must use a custom is_leaf to catch the VariableState instances
+      return jax.tree.map(_update_leaf, state, is_leaf=lambda x: hasattr(x, "replace") and hasattr(x, "value"))
 
     stacked_params = _add_scan_metadata(stacked_params, scan_axis)
     stacked_rest = _add_scan_metadata(stacked_rest, 0)
