@@ -520,7 +520,9 @@ def check_correctness(extracted_response, acceptable_answers, tmvp_config):
     )
   except:
     if tmvp_config.debug.rl:
-      max_logging.log(f"check_correctness failed for extracted response: {extracted_response} and answers: {acceptable_answers}")
+      max_logging.log(
+          f"check_correctness failed for extracted response: {extracted_response} and answers: {acceptable_answers}"
+      )
 
   return False, is_partially_correct
 
@@ -681,9 +683,7 @@ def process_data(dataset_name, model_tokenizer, template_config, tmvp_config, x)
       # passed to reward functions
       "question": question,
       # list of acceptable answers passed to reward functions
-      "answer": json.dumps(
-          processed_answer
-      ),  # string-encode the list to prevent grain from flattening it while batching
+      "answer": json.dumps(processed_answer),  # string-encode the list to prevent grain from flattening it while batching
   }
 
 

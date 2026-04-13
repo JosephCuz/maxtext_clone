@@ -22,6 +22,7 @@ from maxtext.trainers.post_train.rl import evaluate_rl
 
 pytestmark = [pytest.mark.post_training]
 
+
 def _make_config(eval_mode="pass"):
   """Create a minimal config object with the parameters required by score_responses."""
   return SimpleNamespace(
@@ -141,13 +142,16 @@ class TestScoreResponses(unittest.TestCase):
     is_correct, is_partially_correct, has_correct_format = evaluate_rl.score_responses(
         tmvp_config=self.maj_config,
         question="What is the quantity of the item?",
-        responses=[r"<reasoning>The item is 3\frac{1}{3}</reasoning><answer>3\frac{1}{3}</answer>", r"<reasoning>It is 3\frac{1}{3}</reasoning><answer>3\frac{1}{3}</answer>", r"<reasoning>The item is 3\frac{1}{3}</reasoning><answer>\frac{1}{3}</answer>"],
+        responses=[
+            r"<reasoning>The item is 3\frac{1}{3}</reasoning><answer>3\frac{1}{3}</answer>",
+            r"<reasoning>It is 3\frac{1}{3}</reasoning><answer>3\frac{1}{3}</answer>",
+            r"<reasoning>The item is 3\frac{1}{3}</reasoning><answer>\frac{1}{3}</answer>",
+        ],
         answers=[r"3\frac{1}{3}"],
     )
     self.assertTrue(is_correct)
     self.assertTrue(is_partially_correct)
     self.assertTrue(has_correct_format)
-
 
   @pytest.mark.cpu_only
   def test_pass_at_1_eval_mode(self):

@@ -81,24 +81,16 @@ def verify_math_worker(golds, predictions):
     pred_targets = (ExprExtractionConfig(), LatexExtractionConfig())
 
     extracted_predictions = list(
-        itertools.chain.from_iterable(
-            parse(pred, pred_targets, parsing_timeout=None) for pred in predictions
-        )
+        itertools.chain.from_iterable(parse(pred, pred_targets, parsing_timeout=None) for pred in predictions)
     )
     extracted_golds = list(
-        itertools.chain.from_iterable(
-            parse(gold, gold_targets, parsing_timeout=None) for gold in golds
-        )
+        itertools.chain.from_iterable(parse(gold, gold_targets, parsing_timeout=None) for gold in golds)
     )
     if not extracted_predictions or not extracted_golds:
       return 0.0
 
     return max(
-        (
-            1.0
-            if any(verify(gold, pred, timeout_seconds=None) for gold in extracted_golds)
-            else 0.0
-        )
+        (1.0 if any(verify(gold, pred, timeout_seconds=None) for gold in extracted_golds) else 0.0)
         for pred in extracted_predictions
     )
   except Exception:
@@ -165,27 +157,18 @@ def math_verify_pool(items, timeout=15, num_procs=None, log_fn=None):
   pool = _get_pool(num_procs)
   saw_timeout = False
   try:
-    jobs = [
-        pool.apply_async(verify_math_worker, (golds, predictions))
-        for (_, golds, predictions) in items
-    ]
+    jobs = [pool.apply_async(verify_math_worker, (golds, predictions)) for (_, golds, predictions) in items]
     for i, job in enumerate(jobs):
       try:
         results[i] = float(job.get(timeout=timeout))
       except multiprocessing.TimeoutError:
         if log_fn is not None:
-          log_fn(
-              f"math_verify_pool timed out for golds: {items[i][1]} "
-              f"and predictions: {items[i][2]}"
-          )
+          log_fn(f"math_verify_pool timed out for golds: {items[i][1]} " f"and predictions: {items[i][2]}")
         results[i] = 0.0
         saw_timeout = True
       except Exception as e:
         if log_fn is not None:
-          log_fn(
-              f"math_verify_pool failed ({e}) for golds: {items[i][1]} "
-              f"and predictions: {items[i][2]}"
-          )
+          log_fn(f"math_verify_pool failed ({e}) for golds: {items[i][1]} " f"and predictions: {items[i][2]}")
         results[i] = 0.0
   finally:
     # If anything timed out, the worker that owned that task may still be

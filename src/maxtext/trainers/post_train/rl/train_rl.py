@@ -322,12 +322,16 @@ def prepare_datasets(trainer_config, model_tokenizer):
 
   # Prepare train and test data from training data for certain datasets
   eval_dataset_name = getattr(trainer_config, "eval_dataset_name", None)
-  if trainer_config.dataset_name in [
-      "nvidia/OpenMathInstruct-2",
-      "nvidia/OpenMathReasoning",
-      "open-r1/OpenR1-Math-220k",
-      "bethgelab/CuratedThoughts",
-  ] and eval_dataset_name == trainer_config.dataset_name:
+  if (
+      trainer_config.dataset_name
+      in [
+          "nvidia/OpenMathInstruct-2",
+          "nvidia/OpenMathReasoning",
+          "open-r1/OpenR1-Math-220k",
+          "bethgelab/CuratedThoughts",
+      ]
+      and eval_dataset_name == trainer_config.dataset_name
+  ):
     splits = prepare_train_and_eval_dataset(trainer_config)
     template_config = load_template_from_file(trainer_config.chat_template_path)
 

@@ -366,8 +366,8 @@ class TrainRLTest(unittest.TestCase):
   def test_prepare_datasets_with_split(self, mock_load):
     mock_ds = mock.MagicMock()
     mock_split_result = {
-        "train": [{"question":"q1", "answer":"a1"}, {"question":"q2", "answer":"a2"}],
-        "test": [{"question":"q3", "answer":"a3"}]
+        "train": [{"question": "q1", "answer": "a1"}, {"question": "q2", "answer": "a2"}],
+        "test": [{"question": "q3", "answer": "a3"}],
     }
     mock_ds.train_test_split.return_value = mock_split_result
     mock_load.return_value = mock_ds
@@ -447,17 +447,18 @@ class TrainRLTest(unittest.TestCase):
             "parquet",
             data_files={mock_config.train_split: mock_config.hf_train_files},
             split=mock_config.train_split,
-            cache_dir=f"{os.path.expanduser("~")}/data/train",
+            cache_dir=f"{os.path.expanduser('~')}/data/train",
         ),
         mock.call(
             "parquet",
             data_files={mock_config.eval_split: mock_config.hf_eval_files},
             split=mock_config.eval_split,
-            cache_dir=f"{os.path.expanduser("~")}/data/test",
-        )
+            cache_dir=f"{os.path.expanduser('~')}/data/test",
+        ),
     ]
     mock_load.assert_has_calls(expected_calls, any_order=True)
     assert mock_load.call_count == len(expected_calls)
+
 
 if __name__ == "__main__":
   unittest.main()

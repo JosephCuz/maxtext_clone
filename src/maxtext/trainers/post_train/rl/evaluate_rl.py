@@ -211,6 +211,7 @@ def score_responses(tmvp_config, question, responses, answers):
 
     return frac_correct, frac_partially_correct, frac_correct_format
 
+
 def evaluate(
     tmvp_config,
     dataset,

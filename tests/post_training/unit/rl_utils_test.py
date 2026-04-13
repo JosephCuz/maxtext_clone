@@ -22,6 +22,7 @@ from maxtext.trainers.post_train.rl import utils_rl
 
 pytestmark = [pytest.mark.post_training]
 
+
 def _make_config():
   """Create a minimal config object."""
   return SimpleNamespace(
@@ -41,6 +42,7 @@ def _make_config():
       debug=SimpleNamespace(rl=False),
   )
 
+
 class TestProcessAnswer(unittest.TestCase):
   """Tests for utils_rl.process_answer."""
 
@@ -52,6 +54,7 @@ class TestProcessAnswer(unittest.TestCase):
         len(utils_rl.process_answer("$\\textbf{(A)}~\\frac{1}{24}\\qquad\\textbf{(B)}~\\frac{1}{12}$", "B", "MCQ")), 2
     )
     self.assertEqual(len(utils_rl.process_answer("$(\\mathrm {A}) \\ 1 \\qquad (\\mathrm {B}) \\ 2$", "B", "MCQ")), 2)
+
 
 class TestNormalizeFinalAnswer(unittest.TestCase):
   """Tests for utils_rl.normalize_final_answer."""
