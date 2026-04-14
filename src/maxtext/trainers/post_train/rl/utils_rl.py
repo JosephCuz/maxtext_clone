@@ -89,54 +89,44 @@ SUBSTITUTIONS = [
     ("\\text{m}", "\\text{}"),
 ]
 
-REMOVED_EXPRESSIONS = [
-    # Tunix `_strip_string` lines 112, 125-126: parse blockers.
-    "\\left",
-    "\\right",
-    "\\!",
-    # Singular unit forms from Tunix `_normalize` lines 288-306 that MaxText
-    # was missing (existing list already has many plural forms).
+UNITS = [
     "yard",
-    "yards",
     "foot",
+    "feet",
     "mile",
-    "miles",
     "day",
-    "days",
     "week",
-    "weeks",
     "month",
-    "months",
     "year",
-    "years",
     "hour",
     "minute",
     "second",
-    "seconds",
     "centimeter",
-    "centimeters",
     "meter",
-    "meters",
+    "cm",
+    "mm",
+    "km",
+    "inch",
+    "degree",
+    "pound",
+    "cent",
+    "mph",
+]
+
+REMOVED_EXPRESSIONS = [
+    "\\left",
+    "\\right",
+    "\\!",
     "square",
     "ways",
     "integers",
     "dollars",
-    "mph",
-    "inches",
-    "hours",
-    "km",
     "units",
     "\\ldots",
     "sue",
     "points",
-    "feet",
-    "minutes",
     "digits",
-    "cents",
-    "degrees",
-    "cm",
     "gm",
-    "pounds",
     "meals",
     "edges",
     "students",
@@ -260,6 +250,8 @@ def normalize_final_answer(final_answer: str) -> str:
   # Apply substitutions and removals
   for before, after in SUBSTITUTIONS:
     final_answer = final_answer.replace(before, after)
+  for unit in UNITS:
+    final_answer = re.sub(rf"{unit}(es)?(s)? *(\^[0-9]+)?", "", final_answer)
   for expr in REMOVED_EXPRESSIONS:
     final_answer = final_answer.replace(expr, "")
 
@@ -457,7 +449,7 @@ def check_numbers(prompts, completions, answer, tmvp_config, **kargs):
   if math_verify_queue:
     # 2. Try math_verify for robust mathematical correctness checking
     math_verify_results = math_verify_func(math_verify_queue, tmvp_config=tmvp_config)
-    for (gen_idx, norm_answers, norm_guesses), score in zip(math_verify_queue, math_verify_results):
+    for (gen_idx, norm_answers, _), score in zip(math_verify_queue, math_verify_results):
       if score > 0.1:
         scores[gen_idx] = max(scores[gen_idx], tmvp_config.reward_exact_answer)
   if tmvp_config.debug.rl:
@@ -660,7 +652,7 @@ def process_data(dataset_name, model_tokenizer, template_config, tmvp_config, x)
   if "reward_model" in x and isinstance(x["reward_model"], dict) and "ground_truth" in x["reward_model"]:
     answer = _to_str(x["reward_model"]["ground_truth"])
 
-  if dataset_name == "gsm8k":
+  if dataset_name == "openai/gsm8k":
     answer = extract_hash_answer(answer)
 
   question_type = "default"

@@ -55,7 +55,6 @@ import json
 import logging
 import os
 import pathwaysutils
-import tensorflow_datasets as tfds
 
 from absl import app
 from absl import logging as absl_logging
@@ -73,7 +72,6 @@ from tunix.sft import metrics_logger, profiler
 
 # for vLLM we can skip JAX precompilation with this flag, it makes startup faster
 os.environ["SKIP_JAX_PRECOMPILE"] = "0"
-os.environ["PHASED_PROFILING_DIR"] = "gs://mazumdera-bucket-tpu-prod-env-automated/qwen3-30b/0403"
 os.environ["TOKENIZERS_PARALLELISM"] = "0"
 
 from maxtext.configs import pyconfig
@@ -716,6 +714,9 @@ def rl_train(trainer_config, sampler_config, trainer_devices, sampler_devices):
       max_train_steps,
   )
 
+  # Update vllm with model parameters from checkpoint
+  rl_cluster.rollout.update_params(nnx.state(actor_model))
+
   # Before we train the model, let's evaluate the model on the test set so we can
   # see the improvement post training.
   (corr, total, accuracy, partial_accuracy, format_accuracy), _ = evaluate(
@@ -770,6 +771,9 @@ def main(argv: Sequence[str]) -> None:
 
   max_utils.print_system_information()
   trainer_config, sampler_config, trainer_devices, sampler_devices = setup_configs_and_devices(argv)
+  os.environ["PHASED_PROFILING_DIR"] = os.path.join(
+      trainer_config.base_output_directory, trainer_config.run_name, "profiling"
+  )
   rl_train(trainer_config, sampler_config, trainer_devices, sampler_devices)
 
 

@@ -281,10 +281,10 @@ class MaxTextToVLLMConverter:
     gc.collect()
 
   def _to_final_norm(self, params):
-    self.vllm_state["vllm_model.model.norm.weight"] = params["base"]["decoder"]["decoder_norm"]["scale"]
+    self.vllm_state["vllm_model.model.norm.weight"] = jnp.array(params["base"]["decoder"]["decoder_norm"]["scale"])
 
   def _to_embed_tokens(self, params):
-    self.vllm_state["vllm_model.model.embed_tokens.weight"] = params["base"]["token_embedder"]["embedding"]
+    self.vllm_state["vllm_model.model.embed_tokens.weight"] = jnp.array(params["base"]["token_embedder"]["embedding"])
 
   def _to_lm_head(self, params):
     @jax.jit
@@ -379,7 +379,8 @@ class MaxTextToVLLMConverter:
         # Pad each TP chunk up to the next multiple of 128 for TPU GMM kernel
         # alignment (same logic as process_w13_for_gmm in tpu_inference).
         # e.g. d_inner=768, tp=4 → chunk=192 → padded=256; tp=8 → 96 → 128.
-        padded_chunk_size = ((chunk_size + 127) // 128) * 128
+        # padded_chunk_size = ((chunk_size + 127) // 128) * 128
+        padded_chunk_size = chunk_size
         pad_amount = padded_chunk_size - chunk_size
         gate_chunks = w0.reshape(e, tp, chunk_size, d_model)
         up_chunks = w1.reshape(e, tp, chunk_size, d_model)
