@@ -80,9 +80,6 @@ def _make_config(**kwargs):
       "base_num_query_heads": 2,
       "base_num_kv_heads": 2,
       "max_prefill_predict_length": 4,
-      "enable_nnx": True,
-      "pure_nnx_decoder": True,
-      "ici_fsdp_parallelism": 4,
   }
   defaults.update(kwargs)
   return pyconfig.initialize(
