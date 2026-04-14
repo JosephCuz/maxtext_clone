@@ -521,8 +521,11 @@ class NNXDecoder(nnx.Module):
             return tuple(lst)
         return sharding_tuple
 
+      def _is_variable(x):
+        return isinstance(x, nnx.Variable) or type(x).__name__ in ("Variable", "VariableState", "Param")
+
       def _update_leaf(leaf):
-        if not (isinstance(leaf, nnx.Variable) or type(leaf).__name__ in ("Variable", "VariableState", "Param")):
+        if not _is_variable(leaf):
           return leaf
 
         # Read metadata via get_metadata() — the authoritative source for
@@ -537,26 +540,53 @@ class NNXDecoder(nnx.Module):
             changes[key] = _insert_axis(metadata[key], axis, metadata_axis_name)
             break  # patch whichever key is present, not both
 
+        # Fix 1: Also set PARTITION_NAME + param_scan_axis as a dual path.
+        # variable_to_logically_partitioned reads these as a second mechanism
+        # to insert the scan axis, which is more robust across Flax versions.
+        partition_name_key = getattr(nnx, "PARTITION_NAME", None)
+        if partition_name_key and partition_name_key not in metadata:
+          changes[partition_name_key] = metadata_axis_name
+          changes["param_scan_axis"] = axis
+
         if not changes:
           return leaf
 
-        # Use Variable.replace (aliased as copy) to create a patched Variable.
+        # Fix 2: Try multiple strategies, never fail silently.
+        # Strategy 1: Variable.replace (aliased as copy) to create a patched Variable.
         if hasattr(leaf, "replace") and callable(leaf.replace):
           try:
             return leaf.replace(**changes)
-          except Exception:
-            pass
+          except Exception as e:
+            max_logging.log(
+                f"_add_scan_metadata: Variable.replace() failed for "
+                f"{type(leaf).__name__}: {e}. Trying fallbacks."
+            )
 
-        # Fallback: mutate _var_metadata directly.
-        if hasattr(leaf, "_var_metadata") and isinstance(leaf._var_metadata, dict):
-          leaf._var_metadata.update(changes)
+        # Strategy 2: mutate _var_metadata directly.
+        for attr in ("_var_metadata", "metadata", "_metadata"):
+          md = getattr(leaf, attr, None)
+          if isinstance(md, dict):
+            md.update(changes)
+            return leaf
+
+        # Strategy 3: reconstruct the Variable with merged metadata.
+        try:
+          merged = {**metadata, **changes}
+          value = leaf.value if hasattr(leaf, "value") else leaf.raw_value
+          leaf_type = leaf.type if hasattr(leaf, "type") else type(leaf)
+          return leaf_type(value, **merged)
+        except Exception as e:
+          max_logging.log(
+              f"_add_scan_metadata: all strategies failed for "
+              f"{type(leaf).__name__}: {e}. Scan axis metadata NOT applied."
+          )
 
         return leaf
 
       return jax.tree.map(
           _update_leaf,
           state,
-          is_leaf=lambda x: isinstance(x, nnx.Variable) or type(x).__name__ in ("Variable", "VariableState", "Param"),
+          is_leaf=_is_variable,
       )
 
     stacked_params = _add_scan_metadata(stacked_params, scan_axis)
