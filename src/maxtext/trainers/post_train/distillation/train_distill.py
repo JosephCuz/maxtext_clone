@@ -150,8 +150,14 @@ def create_forward_fn(config: pyconfig.HyperParameters) -> Callable[..., distill
     if config.distill_beta > 0.0:
       out_projection_activations = maxtext_utils.get_intermediate_value(model, "out_projection_activations", clear=True)
 
+    moe_lb_loss = None
+    if config.num_experts > 1 and config.load_balance_loss_weight > 0.0:
+      total_moe_lb_loss = maxtext_utils.get_intermediate_value(model, "moe_lb_loss", clear=False)
+      if total_moe_lb_loss is not None:
+        moe_lb_loss = jnp.mean(jnp.array(total_moe_lb_loss))
+
     retval = distillation_utils.DistillationForwardOutput(
-        logits=logits, out_projection_activations=out_projection_activations
+        logits=logits, out_projection_activations=out_projection_activations, moe_lb_loss=moe_lb_loss
     )
     return retval
 

@@ -1081,6 +1081,29 @@ def get_intermediate_value(model, nested_key, default=None, clear=False):
         intermediate_value = model.decoder.layers["self_attention"][nested_key].get_value()[-1]
         if clear:
           del model.decoder.layers["self_attention"][nested_key]
+    case "moe_lb_loss":
+      # pylint: disable=import-outside-toplevel
+      from flax import nnx
+
+      losses = []
+      for path, val in nnx.state(model).flat_state():
+        v = val.value if hasattr(val, "value") else val
+        if isinstance(v, dict) and "moe_lb_loss" in v:
+          losses.append(v["moe_lb_loss"][-1])
+          if clear:
+            v.pop("moe_lb_loss", None)
+        elif "moe_lb_loss" in path:
+          losses.append(v[-1] if isinstance(v, (list, tuple)) else v)
+          if clear:
+            curr = model
+            try:
+              for p in path[:-1]:
+                curr = getattr(curr, p)
+              delattr(curr, path[-1])
+            except AttributeError:
+              pass
+      if losses:
+        intermediate_value = losses
     case _:
       # Default case to handle any unknown nested keys
       raise ValueError(f"Incorrect nested_key: {nested_key}")
