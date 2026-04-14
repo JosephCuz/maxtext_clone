@@ -472,9 +472,16 @@ class NNXDecoder(nnx.Module):
   def _create_scanned_layers(
       self, decoder_layer_class, length: int, metadata_axis_name: str, rngs: nnx.Rngs, **layer_kwargs
   ):
-    """Creates a scanned stack of layers using jax.lax.scan for memory-efficient initialization."""
+    """Creates a scanned stack of layers using jax.lax.scan for memory-efficient initialization.
+
+    Uses jax.lax.scan instead of nnx.vmap to reduce peak memory during initialization.
+    With vmap, all layers' parameters are created simultaneously (O(N) peak memory).
+    With scan, parameters are created one layer at a time (O(1) peak intermediate memory),
+    which prevents OOM on memory-constrained devices like TPU v6e-4.
+    """
     scan_axis = self.config.param_scan_axis
 
+    # Fork rngs to get per-layer RNG states for scanning
     try:
       forked_rngs = rngs.fork(split=length)
     except:  # pylint: disable=bare-except
@@ -482,6 +489,10 @@ class NNXDecoder(nnx.Module):
 
     rngs_graphdef, rngs_state = nnx.split(forked_rngs)
 
+    # Create a reference layer to capture the module graph structure (graphdef).
+    # This layer's params are discarded — only the structure is kept.
+    # Must use the first slice of the forked rngs (not a dummy Rngs(0)) so the
+    # graphdef has the same number of RNG state leaves as the scan-created layers.
     first_rng_state = jax.tree.map(lambda x: x[0], rngs_state)
     ref_rngs = nnx.merge(rngs_graphdef, first_rng_state)
     ref_layer = decoder_layer_class(
@@ -490,6 +501,9 @@ class NNXDecoder(nnx.Module):
     layer_graphdef, _, _ = nnx.split(ref_layer, nnx.Param, ...)
     del ref_layer
 
+    # Sequentially create each layer's parameters via jax.lax.scan.
+    # The scan body is traced once; XLA executes it N times with different RNG keys,
+    # keeping only one layer's intermediate state alive at a time.
     def scan_body(carry, rng_state_slice):
       layer_rngs = nnx.merge(rngs_graphdef, rng_state_slice)
       layer = decoder_layer_class(
@@ -505,9 +519,13 @@ class NNXDecoder(nnx.Module):
 
     _, (stacked_params, stacked_rest) = jax.lax.scan(scan_body, None, rngs_state)
 
+    # jax.lax.scan stacks outputs along axis 0. Move params to the configured scan axis.
     if scan_axis != 0:
       stacked_params = jax.tree.map(lambda x: jnp.moveaxis(x, 0, scan_axis), stacked_params)
 
+    # Add partition metadata that nnx.vmap's transform_metadata would normally set.
+    # This metadata is read by variable_to_logically_partitioned() in initializers.py
+    # and by nnx.get_partition_spec() to produce correct sharding specs.
     def _add_scan_metadata(state, axis):
 
       def _insert_axis(sharding_tuple, ax, name):
@@ -534,11 +552,11 @@ class NNXDecoder(nnx.Module):
         metadata = leaf.get_metadata() if callable(getattr(leaf, "get_metadata", None)) else {}
         changes = {}
 
-        # Check both key names for cross-version compatibility.
-        for key in ("out_sharding", "sharding"):
+        # Check all key names for cross-version compatibility.
+        for key in ("out_sharding", "sharding", "sharding_names"):
           if key in metadata and isinstance(metadata[key], tuple):
             changes[key] = _insert_axis(metadata[key], axis, metadata_axis_name)
-            break  # patch whichever key is present, not both
+            break  # patch whichever key is present, not multiple
 
         # Fix 1: Also set PARTITION_NAME + param_scan_axis as a dual path.
         # variable_to_logically_partitioned reads these as a second mechanism

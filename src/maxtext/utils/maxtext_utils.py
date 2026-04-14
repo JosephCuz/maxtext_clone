@@ -1206,35 +1206,6 @@ def get_abstract_state(config, mesh, init_state_fn, is_training=True):
   state_logical_annotations = nn.get_partition_spec(abstract_state)
 
   state_mesh_shardings = nn.logical_to_mesh_sharding(state_logical_annotations, mesh, config.logical_axis_rules)
-
-  # Fix 4: Validate sharding rank matches tensor rank. A mismatch here means
-  # _add_scan_metadata failed to insert the scan axis into the logical spec,
-  # so the sharding has fewer dimensions than the stacked tensor.
-  unboxed_for_check = max_utils.unbox_logicallypartioned(abstract_state)
-
-  def _check_sharding_rank(path, abstract_leaf, sharding_leaf):
-    if (
-        hasattr(abstract_leaf, "shape")
-        and hasattr(sharding_leaf, "spec")
-        and sharding_leaf.spec is not None
-    ):
-      tensor_rank = len(abstract_leaf.shape)
-      spec_rank = len(sharding_leaf.spec)
-      if tensor_rank != spec_rank:
-        path_str = jax.tree_util.keystr(path)
-        max_logging.log(
-            f"WARNING: Sharding rank mismatch at {path_str}: "
-            f"tensor shape={abstract_leaf.shape} (rank {tensor_rank}), "
-            f"sharding spec={sharding_leaf.spec} (rank {spec_rank}). "
-            f"This is likely a _add_scan_metadata failure — the scan axis "
-            f"was not inserted into the logical sharding."
-        )
-
-  try:
-    jax.tree_util.tree_map_with_path(_check_sharding_rank, unboxed_for_check, state_mesh_shardings)
-  except Exception:
-    pass  # structure mismatch between abstract_state and shardings is caught later by jit
-
   if is_training and config.shard_optimizer_over_data:
     # Add data to sharding for optimizer state
     state_mesh_shardings = state_mesh_shardings.replace(
