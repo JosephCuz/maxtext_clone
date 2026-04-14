@@ -1122,11 +1122,13 @@ class GrainDataset(BaseModel):
 
 
 class FineTuning(BaseModel):
-  """Configuration for fine-tuning methods like DPO, SFT, and GRPO."""
+  """Configuration for fine-tuning methods like DPO, ORPO, SFT, and GRPO."""
 
   use_dpo: bool = Field(False, description="If True, enables Direct Preference Optimization training.")
+  use_orpo: bool = Field(False, description="If True, enables Odds Ratio Preference Optimization training.")
   dpo_label_smoothing: float = Field(0.0, ge=0.0, le=1.0, description="Label smoothing for DPO.")
   dpo_beta: float = Field(0.1, description="Beta parameter for DPO.")
+  orpo_lambda: float = Field(0.1, description="Weight for preference loss (ORPO only)")
   use_sft: bool = Field(False, description="If True, enables Supervised Fine-Tuning.")
   sft_train_on_completion_only: bool = Field(
       False, description="If True, trains only on the completion part of the text."
@@ -2594,6 +2596,11 @@ class MaxTextConfig(
           raise ValueError("For multimodal SFT, `sft_train_on_completion_only` must be True.")
         if self.packing:
           raise ValueError("For multimodal SFT, `packing` is not yet supported.")
+    if self.use_dpo or self.use_orpo:
+      if self.packing:
+        raise ValueError("For DPO/ORPO, `packing` is not supported.")
+    if sum([self.use_sft, self.use_dpo, self.use_orpo]) > 1:
+      raise ValueError("Only one of `use_sft`, `use_dpo`, or `use_orpo` can be True.")
     if self.shard_mode == ShardMode.EXPLICIT:
       supported_decoders = {"simple", "simple_mlp", "llama2", "deepseek"}
       if self.decoder_block.value not in supported_decoders:
