@@ -28,6 +28,7 @@ import atexit
 import itertools
 import multiprocessing
 import os
+import time
 import uuid
 from etils import epath
 
@@ -35,6 +36,11 @@ from etils import epath
 _POOL = None
 _POOL_NUM_PROCS = None
 _DEFAULT_MAX_PROCS = 8
+# Recycle a worker after this many tasks. Bounds sympy's internal cache
+# growth in long-lived workers without paying the cold-start cost too often.
+_MAX_TASKS_PER_CHILD = 100
+# SIGTERM grace period before escalating to SIGKILL on stuck workers.
+_TERMINATE_GRACE_SECONDS = 2.0
 
 
 def silent_worker_init():
@@ -121,16 +127,37 @@ def verify_math_worker(idx, golds, predictions, parse_log_path, verify_log_path)
 
 
 def _shutdown_pool():
-  """Tear down the persistent pool, if any. Safe to call repeatedly."""
+  """Tear down the persistent pool, if any. Safe to call repeatedly.
+
+  SIGTERM first with a grace period, then SIGKILL any survivors. SIGKILL is
+  handled by the kernel, so workers stuck in sympy/FLINT C extensions (which
+  ignore Python signals) are still reaped. Without this, `Pool.terminate()`
+  internally calls `p.join()` on each worker and blocks forever on the stuck
+  ones.
+  """
   global _POOL, _POOL_NUM_PROCS
-  if _POOL is not None:
-    try:
-      _POOL.terminate()
-      _POOL.join()
-    except Exception:
-      pass
+  pool = _POOL
   _POOL = None
   _POOL_NUM_PROCS = None
+  if pool is None:
+    return
+  try:
+    workers = list(getattr(pool, "_pool", []))
+    for w in workers:
+      if w.is_alive():
+        w.terminate()
+    deadline = time.monotonic() + _TERMINATE_GRACE_SECONDS
+    for w in workers:
+      remaining = max(0.0, deadline - time.monotonic())
+      w.join(timeout=remaining)
+    for w in workers:
+      if w.is_alive():
+        w.kill()
+        w.join(timeout=1.0)
+    pool.terminate()
+    pool.join()
+  except Exception:
+    pass
 
 
 def _get_pool(num_procs):
@@ -139,7 +166,11 @@ def _get_pool(num_procs):
   if _POOL is None or _POOL_NUM_PROCS != num_procs:
     _shutdown_pool()
     ctx = multiprocessing.get_context("spawn")
-    _POOL = ctx.Pool(processes=num_procs, initializer=silent_worker_init)
+    _POOL = ctx.Pool(
+        processes=num_procs,
+        initializer=silent_worker_init,
+        maxtasksperchild=_MAX_TASKS_PER_CHILD,
+    )
     _POOL_NUM_PROCS = num_procs
   return _POOL
 
