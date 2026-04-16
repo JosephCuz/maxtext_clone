@@ -25,11 +25,12 @@ MaxText supports two primary methods for aligning models with human preferences:
 
 ### Data Requirements
 
-Both methods consume preference data in a **triplet format**:
+Both methods consume preference data in a **triplet format** consisting of a Prompt, a Chosen response, and a Rejected response. MaxText supports two ways to provide this data via the `train_data_columns` configuration:
 
-1. **Prompt:** The user instruction or input context.
-2. **Chosen Response:** The preferred or "correct" output for that prompt.
-3. **Rejected Response:** The less preferred or "incorrect" output for that prompt.
+1. **Explicit Triplets (3 Columns):** The dataset provides three distinct columns for the prompt, chosen response, and rejected response.
+2. **Shared Prefix (2 Columns):** For datasets like `Anthropic/hh-rlhf`, where the prompt is embedded at the beginning of the responses, you can provide just two columns (e.g., `chosen` and `rejected`). MaxText will automatically extract the shared common prefix as the **Prompt** and treat the differing suffixes as the responses.
+
+During the input pipeline, prompts are left-padded and responses are right-padded to maintain optimal context for the model.
 
 ## Prerequisites
 
@@ -71,13 +72,15 @@ export PER_DEVICE_BATCH_SIZE=<batch size per device> # e.g., 1
 export ALGORITHM=<"dpo" or "orpo">  # Set to either "orpo" or "dpo"
 
 # -- Dataset configuration --
-# For DPO the dataset is expected to contain the following columns:
-#  * "input" - the user prompt or context given to the LLM
-#  * "chosen" - the preferred LLM response
-#  * "rejected" - the non-preferred LLM response
-
 export DATASET_NAME=<Hugging Face dataset name> # e.g., "argilla/distilabel-intel-orca-dpo-pairs"
-export TRAIN_SPLIT=<data split for train> # e.g., train_sft
+export TRAIN_SPLIT=<data split for train> # e.g., train
+
+# Map your dataset columns to [Prompt, Chosen, Rejected]
+# For 3-column datasets:
+export TRAIN_DATA_COLUMNS="['input', 'chosen', 'rejected']"
+
+# For 2-column datasets (Prefix Extraction):
+# export TRAIN_DATA_COLUMNS="['chosen', 'rejected']"
 ```
 
 ## Running DPO Training
@@ -97,6 +100,7 @@ python3 -m maxtext.trainers.post_train.dpo.train_dpo \
     dataset_type=hf \
     hf_path=${DATASET_NAME?} \
     train_split=${TRAIN_SPLIT?} \
+    train_data_columns="${TRAIN_DATA_COLUMNS?}" \
     steps=${STEPS?} \
     eval_interval=0 \
     per_device_batch_size=1 \

@@ -331,8 +331,8 @@ def preprocessing_pipeline(
     operations.append(input_pipeline_utils.ReformatPacking(data_column_names))
   else:
     if use_dpo or use_orpo:
-      # Special padding for Tunix DPO - prompts are left-padded, responses are right-padded.
-      operations.append(input_pipeline_utils.DPOTunixPrep(pad_id, max_target_length))
+      # Renames arbitrary DPO columns and performs DPO-aware padding.
+      operations.append(input_pipeline_utils.DPOTunixPrep(pad_id, max_target_length, data_column_names))
     else:
       operations.append(input_pipeline_utils.PadOrTrimToMaxLength(max_target_length, pad_id))
     operations.append(grain.Batch(batch_size=batch_size, drop_remainder=drop_remainder))

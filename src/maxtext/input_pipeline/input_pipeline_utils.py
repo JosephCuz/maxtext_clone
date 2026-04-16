@@ -623,34 +623,52 @@ class Rekey(grain.MapTransform):
     return element
 
 
+@dataclasses.dataclass
 class DPOTunixPrep(grain.MapTransform):
-  """Prepares DPO data for Tunix by renaming columns and generating masks.
-  This transform performs DPO-aware padding: left-padding for prompts and
-  right-padding for responses.
+  """Prepares DPO data for Tunix.
+  Renames input columns, extracts common prefix if needed, and performs
+  DPO-aware padding (left-padded prompts, right-padded responses).
   """
 
-  def __init__(self, pad_id, max_target_length):
-    self.pad_id = pad_id
-    # Tunix DPO expects prompt and response to share the total budget.
-    self.max_prompt_length = max_target_length // 2
-    self.max_response_length = max_target_length - self.max_prompt_length
-
-  def _pad(self, x, length, left=False):
-    """Pads an array to a specific length."""
-    x = np.asarray(x)
-    pad_amount = max(length - x.shape[0], 0)
-    if left:
-      pad_width = ((pad_amount, 0),)
-    else:
-      pad_width = ((0, pad_amount),)
-    return np.pad(x[:length], pad_width, constant_values=self.pad_id)
+  pad_id: int
+  max_target_length: int
+  data_column_names: tuple[str, ...]
 
   def map(self, element):
-    """Maps original DPO columns to Tunix-compatible pre-tokenized format."""
-    # Handle the 'input' -> 'prompt_ids' mapping
-    prompt_ids = self._pad(element.pop("input"), self.max_prompt_length, left=True)
-    chosen_ids = self._pad(element.pop("chosen"), self.max_response_length, left=False)
-    rejected_ids = self._pad(element.pop("rejected"), self.max_response_length, left=False)
+    "Apply the dataset transformations for Tunix-based DPO."
+    # 1. Reformat/Extract Columns
+    if len(self.data_column_names) == 3:
+      input_ids = element[self.data_column_names[0]]
+      chosen_ids = element[self.data_column_names[1]]
+      rejected_ids = element[self.data_column_names[2]]
+    elif len(self.data_column_names) == 2:
+      # Support for datasets like Anthropic/hh-rlhf where prompt is a common prefix
+      full_chosen = element[self.data_column_names[0]]
+      full_rejected = element[self.data_column_names[1]]
+
+      # Find common prefix length
+      i = 0
+      for i, (c, r) in enumerate(zip(full_chosen, full_rejected)):
+        if c != r:
+          break
+      input_ids = full_chosen[:i]
+      chosen_ids = full_chosen[i:]
+      rejected_ids = full_rejected[i:]
+    else:
+      raise ValueError(f"DPOTunixPrep expects 2 or 3 columns, got {len(self.data_column_names)}")
+
+    # 2. Padding and Masking
+    max_prompt_length = self.max_target_length // 2
+    max_response_length = self.max_target_length - max_prompt_length
+
+    prompt_ids = self._pad(input_ids, max_prompt_length, left=True)
+    chosen_ids = self._pad(chosen_ids, max_response_length, left=False)
+    rejected_ids = self._pad(rejected_ids, max_response_length, left=False)
+
+    # Remove old columns if they exist
+    for key in self.data_column_names:
+      if key in element:
+        del element[key]
 
     element["prompt_ids"] = prompt_ids
     element["chosen_ids"] = chosen_ids
@@ -659,6 +677,19 @@ class DPOTunixPrep(grain.MapTransform):
     element["chosen_mask"] = (chosen_ids != self.pad_id).astype(np.int32)
     element["rejected_mask"] = (rejected_ids != self.pad_id).astype(np.int32)
     return element
+
+  def _pad(self, x, length, left=False):
+    """Pads or trims an array to a specific length.
+
+    Padding can be done on the left or right. Trimming is only on the right.
+    """
+    x = np.asarray(x)
+    pad_amount = max(length - x.shape[0], 0)
+    if left:
+      pad_width = ((pad_amount, 0),)
+    else:
+      pad_width = ((0, pad_amount),)
+    return np.pad(x[:length], pad_width, constant_values=self.pad_id).astype(np.int32)
 
 
 @dataclasses.dataclass
