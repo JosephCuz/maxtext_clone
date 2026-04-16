@@ -100,10 +100,8 @@ class SFTTrainingHooks(TrainingHooks):
       record_goodput(self.goodput_recorder, f"record_{GoodputEvent.STEP.value}_start_time", train_ctx.train_steps)
 
     # Calculate the number of non-padded tokens in the batch
-    total_weights = jnp.sum(train_ctx.data_hooks.train_batch["targets_segmentation"] != 0)
-
     self.train_metadata[train_ctx.train_steps] = {
-        "total_weights": total_weights,
+        "total_weights": self.get_total_weights(train_ctx.data_hooks.train_batch),
     }
 
   @override
@@ -146,8 +144,7 @@ class SFTTrainingHooks(TrainingHooks):
   def on_eval_step_start(self, train_ctx: peft_trainer.PeftTrainer):
     """Called at the beginning of an evaluation step."""
     self.eval_metadata["eval_step_count"] += 1.0
-    # Calculate the number of non-padded tokens in the batch
-    self.eval_metadata["total_weights"] += jnp.sum(train_ctx.data_hooks.eval_batch["targets_segmentation"] != 0)
+    self.eval_metadata["total_weights"] += self.get_total_weights(train_ctx.data_hooks.eval_batch)
 
   @override
   def on_eval_step_end(self, train_ctx: peft_trainer.PeftTrainer, eval_loss: float):
@@ -169,6 +166,25 @@ class SFTTrainingHooks(TrainingHooks):
 
     if avg_loss <= self.config.target_eval_loss:
       raise exceptions.StopTraining(f"Target loss {self.config.target_eval_loss=} is achieved.")
+
+  def get_total_weights(self, batch) -> jax.Array:
+    """Calculate the number of non-padded tokens in the batch.
+
+    DPOTrainingHooks overrides this method.
+    """
+    return jnp.sum(batch["targets_segmentation"] != 0)
+
+
+class DPOTrainingHooks(SFTTrainingHooks):
+  """Training hooks for DPO.
+
+  DPO training hooks are almost the same as SFT training hooks.
+  """
+
+  @override
+  def get_total_weights(self, batch) -> jax.Array:
+    # For DPO, we sum both chosen and rejected masks
+    return jnp.sum(batch["chosen_mask"] != 0) + jnp.sum(batch["rejected_mask"] != 0)
 
 
 class SFTDataHooks(DataHooks):

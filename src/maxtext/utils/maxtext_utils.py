@@ -967,11 +967,13 @@ def calculate_tflops_training_per_device(config, log=True):
   learnable_weight_tflops = learnable_weight_tflops * config.gradient_accumulation_steps
   attention_tflops = attention_tflops * config.gradient_accumulation_steps
 
-  # DPO includes one additional forward pass per gradient accumulation step
+  # DPO includes one additional forward pass with the reference model per gradient accumulation step
+  # ORPO does not need the extra forward pass.
   if config.use_dpo:
+    # Typically flops = ForwardFlops + BackwardFlops. Backward is ~2x of ForwardFlops.
+    # The reference model only runs forward.
     reference_model_tflops = learnable_weight_tflops / 3  # additional forward pass
-    reference_model_attention_tflops = attention_tflops / 3
-    attention_tflops = attention_tflops + reference_model_attention_tflops
+    attention_tflops += attention_tflops / 3
   else:
     reference_model_tflops = 0
 

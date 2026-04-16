@@ -623,6 +623,44 @@ class Rekey(grain.MapTransform):
     return element
 
 
+class DPOTunixPrep(grain.MapTransform):
+  """Prepares DPO data for Tunix by renaming columns and generating masks.
+  This transform performs DPO-aware padding: left-padding for prompts and
+  right-padding for responses.
+  """
+
+  def __init__(self, pad_id, max_target_length):
+    self.pad_id = pad_id
+    # Tunix DPO expects prompt and response to share the total budget.
+    self.max_prompt_length = max_target_length // 2
+    self.max_response_length = max_target_length - self.max_prompt_length
+
+  def _pad(self, x, length, left=False):
+    """Pads an array to a specific length."""
+    x = np.asarray(x)
+    pad_amount = max(length - x.shape[0], 0)
+    if left:
+      pad_width = ((pad_amount, 0),)
+    else:
+      pad_width = ((0, pad_amount),)
+    return np.pad(x[:length], pad_width, constant_values=self.pad_id)
+
+  def map(self, element):
+    """Maps original DPO columns to Tunix-compatible pre-tokenized format."""
+    # Handle the 'input' -> 'prompt_ids' mapping
+    prompt_ids = self._pad(element.pop("input"), self.max_prompt_length, left=True)
+    chosen_ids = self._pad(element.pop("chosen"), self.max_response_length, left=False)
+    rejected_ids = self._pad(element.pop("rejected"), self.max_response_length, left=False)
+
+    element["prompt_ids"] = prompt_ids
+    element["chosen_ids"] = chosen_ids
+    element["rejected_ids"] = rejected_ids
+    element["prompt_mask"] = (prompt_ids != self.pad_id).astype(np.int32)
+    element["chosen_mask"] = (chosen_ids != self.pad_id).astype(np.int32)
+    element["rejected_mask"] = (rejected_ids != self.pad_id).astype(np.int32)
+    return element
+
+
 @dataclasses.dataclass
 class ReformatPacking(grain.MapTransform):
   """Reformat packing outputs."""
