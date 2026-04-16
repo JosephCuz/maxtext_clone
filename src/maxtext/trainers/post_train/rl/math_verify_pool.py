@@ -178,7 +178,7 @@ def _get_pool(num_procs):
 atexit.register(_shutdown_pool)
 
 
-def math_verify_pool(items, timeout=15, num_procs=None, log_fn=None):
+def math_verify_pool(tmvp_config, items, timeout=15, num_procs=None, log_fn=None):
   """Grade a batch of (idx, golds, predictions) items in spawned CPU workers.
 
   Uses a persistent module-level pool. The first call pays the spawn +
@@ -201,12 +201,9 @@ def math_verify_pool(items, timeout=15, num_procs=None, log_fn=None):
   if not items:
     return []
 
-  print(f"math_verify_pool called for {len(items)} items")
-
   call_id = uuid.uuid4().hex
-  print("Call id: ", call_id)
-
-  logs_dir = "gs://nicogrande-maxtext-logs/debug/logs/run/rl/math_verify"
+  print(f"math_verify_pool called for {len(items)} items for call_id: {call_id}")
+  logs_dir = tmvp_config.base_output_directory + tmvp_config.run_name + "/math_verify"
   pool_log_path = epath.Path(logs_dir) / "pool"
   pool_log_path.mkdir(parents=True, exist_ok=True)
     
@@ -223,6 +220,7 @@ def math_verify_pool(items, timeout=15, num_procs=None, log_fn=None):
   log_file = pool_log_path / f"{call_id}.txt"
   log_content = (
       "START ============================\n"
+      f"Total Items: {len(items)}\n"
       f"Items: {items}\n"
       "END ==============================\n"
   )

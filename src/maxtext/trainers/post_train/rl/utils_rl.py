@@ -49,6 +49,7 @@ def math_verify_func(items, timeout=5, tmvp_config=None):
     num_procs = getattr(tmvp_config, "math_verify_num_procs", None)
 
   return math_verify_pool(
+      tmvp_config,
       items,
       timeout=timeout,
       num_procs=num_procs,

@@ -16,12 +16,11 @@ import logging
 import time
 import jax
 import jax.numpy as jnp
-import numpy as np
 from flax import nnx
+from pathwaysutils.experimental import reshard as _experimental_reshard  # pylint: disable=g-import-not-at-top # pytype: disable=import-error
 from tunix.generate import mappings, vllm_sampler
 from tunix.generate.vllm_sampler import VllmConfig, VllmSampler
 from tunix.rl.rollout import base_rollout, vllm_rollout
-from pathwaysutils.experimental import reshard as _experimental_reshard  # pytype: disable=import-error
 
 
 def _patch_tpu_inference_group_offset():
@@ -45,21 +44,9 @@ def _patch_tpu_inference_group_offset():
     return  # tpu_inference not installed; nothing to patch.
 
   def _fixed_tensor_parallel_gmm(
-      x,
-      w1,
-      w1_scale,
-      w1_bias,
-      w2,
-      w2_scale,
-      w2_bias,
-      group_sizes,
-      topk_argsort_revert_indices,
-      topk_weights,
-      *,
-      activation,
-      topk,
-      mesh,
-      **kwargs,
+      x, w1, w1_scale, w1_bias, w2, w2_scale, w2_bias,
+      group_sizes, topk_argsort_revert_indices, topk_weights, *,
+      activation, topk, mesh, **kwargs,
   ):
     data_p_spec = P(ShardingAxisName.MLP_DATA)
     # Fix: size must equal the data axis product so each shard gets 1 element.
@@ -68,10 +55,13 @@ def _patch_tpu_inference_group_offset():
 
     w1_spec = P(None, None, ShardingAxisName.MLP_TENSOR)
     w2_spec = P(None, ShardingAxisName.MLP_TENSOR, None)
-    w1_scale_spec = None if w1_scale is None else P(None, None, None, ShardingAxisName.MLP_TENSOR)
-    w1_bias_spec = None if w1_bias is None else P(None, None, ShardingAxisName.MLP_TENSOR)
+    w1_scale_spec = (None if w1_scale is None else
+                     P(None, None, None, ShardingAxisName.MLP_TENSOR))
+    w1_bias_spec = (None if w1_bias is None else
+                    P(None, None, ShardingAxisName.MLP_TENSOR))
     num_blocks = 1 if w2_scale is None else w2_scale.shape[1]
-    w2_scale_spec = None if num_blocks == 1 else P(None, ShardingAxisName.MLP_TENSOR, None, None)
+    w2_scale_spec = (None if num_blocks == 1 else
+                     P(None, ShardingAxisName.MLP_TENSOR, None, None))
     w2_bias_spec = None if w2_bias is None else P(None, None, None)
 
     return jax.shard_map(
@@ -84,32 +74,15 @@ def _patch_tpu_inference_group_offset():
         ),
         mesh=mesh,
         in_specs=(
-            data_p_spec,
-            w1_spec,
-            w1_scale_spec,
-            w1_bias_spec,
-            w2_spec,
-            w2_scale_spec,
-            w2_bias_spec,
-            data_p_spec,
-            data_p_spec,
-            data_p_spec,
-            data_p_spec,
+            data_p_spec, w1_spec, w1_scale_spec, w1_bias_spec,
+            w2_spec, w2_scale_spec, w2_bias_spec,
+            data_p_spec, data_p_spec, data_p_spec, data_p_spec,
         ),
         out_specs=(data_p_spec),
         check_vma=False,
     )(
-        x,
-        w1,
-        w1_scale,
-        w1_bias,
-        w2,
-        w2_scale,
-        w2_bias,
-        group_sizes,
-        group_offset,
-        topk_argsort_revert_indices,
-        topk_weights,
+        x, w1, w1_scale, w1_bias, w2, w2_scale, w2_bias,
+        group_sizes, group_offset, topk_argsort_revert_indices, topk_weights,
     )
 
   _fmgm.tensor_parallel_gmm = _fixed_tensor_parallel_gmm
@@ -120,6 +93,29 @@ def _patch_tpu_inference_group_offset():
 
 
 _patch_tpu_inference_group_offset()
+
+
+def _log_mem_stats(tag: str) -> None:
+  """Log JAX live-array count/bytes and process RSS.
+
+  Filter in cloud logging with:  textPayload =~ "\\[ROLLOUT_MEM\\]"
+  """
+  live = jax.live_arrays()
+  num_arrays = len(live)
+  total_bytes = sum(a.nbytes for a in live if hasattr(a, "nbytes"))
+  rss_gb = 0.0
+  try:
+    with open("/proc/self/status") as _f:
+      for _line in _f:
+        if _line.startswith("VmRSS:"):
+          rss_gb = int(_line.split()[1]) / 1e6
+          break
+  except OSError:
+    pass
+  logging.info(
+      "[ROLLOUT_MEM] %s | live_arrays=%d jax_bytes=%.3f GB rss=%.3f GB",
+      tag, num_arrays, total_bytes / 1e9, rss_gb,
+  )
 
 
 class MaxTextVllmSampler(VllmSampler):
@@ -149,23 +145,26 @@ class MaxTextVllmSampler(VllmSampler):
       return super().update_params(updated_weights, filter_types)
 
     del filter_types
+    _log_mem_stats("sampler:update_params_start")
 
     # delete kv_cache
     if self.llm is not None:
       self.llm.reset_prefix_cache()
-      self.llm.collective_rpc("delete_kv_cache")  # will free hbm
+      self.llm.collective_rpc("delete_kv_cache") # will free hbm
     elif self._driver is not None:
       self._driver.llm_engine.reset_prefix_cache()
       self._driver.llm_engine.collective_rpc("delete_kv_cache")
+    _log_mem_stats("sampler:post_kv_delete")
 
     # Perform explicit garbage collection and synchronization to free up HBM memory before loading new weights
     gc.collect()
-    jax.clear_caches()
     jax.effects_barrier()
+    _log_mem_stats("sampler:post_gc_clear")
 
     logging.info("MaxTextVllmSampler.update_params: starting converter.convert()...")
     vllm_state = self._converter.convert(updated_weights)
     jax.block_until_ready(vllm_state)
+    _log_mem_stats("sampler:post_convert")
 
     logging.info("MaxTextVllmSampler.update_params: converter.convert() done, %d weights to assign", len(vllm_state))
     model_runner_state = self.transformer_state
@@ -176,20 +175,13 @@ class MaxTextVllmSampler(VllmSampler):
     start_time = time.time()
     for i, key in enumerate(keys):
       weight = vllm_state.pop(key)  # free immediately to avoid accumulating all weights in RAM
-      weight_array = (
-          weight.value if hasattr(weight, "value") else weight
-      )  # handle both jnp arrays and ShardedDeviceArrays
+      weight_array = weight.value if hasattr(weight, "value") else weight  # handle both jnp arrays and ShardedDeviceArrays
       weight_shape_matches = weight_array.shape == model_runner_state[key].shape
-      assert (
-          weight_shape_matches
-      ), f"Shape mismatch for {key}: converter produced {weight_array.shape}, expected {model_runner_state[key].shape}"
-      logging.info(f"{key}: mt {weight_array.shape} -> vllm {model_runner_state[key].shape}: {weight_shape_matches}")
+      assert weight_shape_matches, f"Shape mismatch for {key}: converter produced {weight_array.shape}, expected {model_runner_state[key].shape}"
+      # logging.info(f"{key}: mt {weight_array.shape} -> vllm {model_runner_state[key].shape}: {weight_shape_matches}")
       target_sharding = model_runner_state[key].sharding
       model_runner_state[key] = _experimental_reshard.reshard(
-          weight_array,
-          target_sharding,
-          donate=True,
-          may_alias=None,
+          weight_array, target_sharding, donate=True, may_alias=None,
           cache_resharding_plans=True,
       )
       del weight, weight_array  # release TPU buffer before pushing back to device
@@ -197,16 +189,20 @@ class MaxTextVllmSampler(VllmSampler):
       if i % 16 == 15:
         jax.effects_barrier()
         gc.collect()
+        _log_mem_stats(f"sampler:assign_weights_after_{i+1}")
     jax.effects_barrier()
     gc.collect()
     end_time = time.time()
     logging.info("MaxTextVllmSampler.update_params: all weights assigned in %.4f seconds", end_time - start_time)
-
+    _log_mem_stats("sampler:post_assign_all")
+    
     # reinitialize kv_cache
     if self.llm is not None:
       self.llm.collective_rpc("reinitialize_kv_cache")
     elif self._driver is not None:
       self._driver.llm_engine.collective_rpc("reinitialize_kv_cache")
+    _log_mem_stats("sampler:post_kv_reinit")
+
 
 
 class MaxTextVllmRollout(vllm_rollout.VllmRollout):
