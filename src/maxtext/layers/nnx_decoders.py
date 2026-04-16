@@ -284,18 +284,18 @@ class NNXDecoder(nnx.Module):
         kernel_axes=("norm",),
         parameter_memory_host_offload=config.parameter_memory_host_offload,
     )
-
-    self.logits_dense = linears.DenseGeneral(
-        in_features_shape=config.emb_dim,
-        out_features_shape=config.vocab_size,
-        weight_dtype=config.weight_dtype,
-        dtype=jnp.float32 if config.logits_dot_in_fp32 else config.dtype,
-        kernel_axes=("embed", "vocab"),
-        shard_mode=config.shard_mode,
-        matmul_precision=self.config.matmul_precision,
-        parameter_memory_host_offload=config.parameter_memory_host_offload,
-        rngs=rngs,
-    )
+    if not config.logits_via_embedding:
+      self.logits_dense = linears.DenseGeneral(
+          in_features_shape=config.emb_dim,
+          out_features_shape=config.vocab_size,
+          weight_dtype=config.weight_dtype,
+          dtype=jnp.float32 if config.logits_dot_in_fp32 else config.dtype,
+          kernel_axes=("embed_vocab", "vocab"),
+          shard_mode=config.shard_mode,
+          matmul_precision=self.config.matmul_precision,
+          parameter_memory_host_offload=config.parameter_memory_host_offload,
+          rngs=rngs,
+      )
 
     self.scanned_layers = None
     self.is_deepseek = self.config.decoder_block == DecoderBlockType.DEEPSEEK
