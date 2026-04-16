@@ -32,6 +32,7 @@ import jax
 from maxtext.common.common_types import AttentionType, DecoderBlockType, ShardMode
 from maxtext.utils import gcs_utils
 from maxtext.utils import max_utils
+from maxtext.utils import elastic_utils
 from maxtext.utils.globals import MAXTEXT_ASSETS_ROOT
 from maxtext.utils import accelerator_to_spec_map
 from pydantic.config import ConfigDict
@@ -1579,6 +1580,10 @@ class ElasticTraining(BaseModel):
       10,
       description="The maximum number of times to retry training when a slice failure occurs or when scaling up.",
   )
+  elastic_min_slice_count: int = Field(
+      0,
+      description="The minimum number of slices to wait for before starting training.",
+  )
 
 
 class GcpMonitoring(BaseModel):
@@ -2257,6 +2262,8 @@ class MaxTextConfig(
       elif self.subslice_shape and self.enable_single_controller:
         shape_tuple = tuple(int(x) for x in self.subslice_shape.split(","))
         return prod(shape_tuple)
+      elif self.elastic_enabled:
+        return len(elastic_utils.live_devices())
       else:
         return len(jax.devices())
 

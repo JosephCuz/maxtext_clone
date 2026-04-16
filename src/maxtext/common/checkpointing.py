@@ -29,6 +29,7 @@ from maxtext.input_pipeline.synthetic_data_processing import PlaceHolderDataIter
 from maxtext.utils import exceptions
 from maxtext.utils import max_logging
 from maxtext.utils import gcs_utils
+from maxtext.utils import elastic_utils
 import numpy as np
 import orbax.checkpoint as ocp
 from orbax.checkpoint import v1 as ocp_v1
@@ -744,9 +745,14 @@ def maybe_save_checkpoint(checkpoint_manager, state, config, data_iterator, step
   force_ckpt_save = step is None and actual_step != -1 and (actual_step % config.checkpoint_period != 0)
 
   try:
-    checkpoint_saved = save_checkpoint(checkpoint_manager, actual_step, state, config, data_iterator, force_ckpt_save)
+    checkpoint_saved = save_checkpoint(
+        checkpoint_manager, actual_step, state, config, data_iterator, force_ckpt_save
+    )
     if checkpoint_saved:
       print_save_message(actual_step, config.async_checkpointing)
+      elastic_utils.wait_for_checkpoint_on_scale_up(config, checkpoint_manager)
+  except (elastic_utils.scale_up_signal_error(), jax.errors.JaxRuntimeError) as e:
+    raise exceptions.StopTraining("Job is preempted.") from e
   except Exception as e:
     raise exceptions.StopTraining(f"Checkpointing failed. {str(e)}") from e
 

@@ -14,11 +14,14 @@
 
 """Utility functions for Elastic Training."""
 
+import contextlib
 import functools
+
 import jax
 from maxtext.utils import gcs_utils
 from maxtext.utils import max_logging
 import pathwaysutils
+from pathwaysutils.debug import watchdog
 from pathwaysutils.elastic import manager
 
 
@@ -64,6 +67,28 @@ def clean_up_checkpoints(checkpoint_dir: str):
     max_logging.log(f"Found commit_success file. Keeping {latest_checkpoint_path}.")
 
 
+def get_local_batch_size(config, global_batch_size: int | None = None) -> int:
+  """Returns the local batch size based on the config."""
+  if global_batch_size is None:
+    global_batch_size = config.global_batch_size_to_load
+
+  if config.elastic_enabled:
+    try:
+      local_device_count = get_devices_per_host()
+      if local_device_count is None:
+        raise ValueError(
+            "Failed to get local device count. Please check if you are using"
+            " the Pathways backend."
+        )
+    except Exception as e:
+      raise ValueError(
+          "Failed to get local device count. Please check if you are using the"
+          " Pathways backend."
+      ) from e
+    return config.per_device_batch_size * local_device_count
+  return global_batch_size // jax.process_count()
+
+
 def live_devices():
   """Returns the list of live devices."""
   global elastic_manager
@@ -74,6 +99,56 @@ def live_devices():
     # Filter devices that are in active slices
     return [d for d in jax.devices() if d.slice_index in elastic_manager.active_slice_indices]
   return jax.devices()
+
+
+def live_slice_indices() -> set[int]:
+  return {d.slice_index for d in live_devices()}
+
+
+def list_all_devices():
+  """Returns the list of all devices."""
+  global elastic_manager
+  # If pathways is not used or elastic_manager is not initialized,
+  # return all devices
+  if pathwaysutils.is_pathways_backend_used():
+    if elastic_manager is None:
+      elastic_manager = manager.Manager()
+    # Filter devices that are in all slices
+    return [
+        d
+        for d in jax.devices()
+        if d.slice_index in elastic_manager.all_slice_indices
+    ]
+  return jax.devices()
+
+
+def get_devices_per_host():
+  """Dynamically calculates the number of chips per physical worker VM,
+
+  even when running under the Pathways proxy backend.
+  """
+  global elastic_manager
+  if elastic_manager is None:
+    elastic_manager = manager.Manager()
+
+  # Get all devices in all slices
+  all_devices = list_all_devices()
+
+  first_dev = all_devices[0]
+  first_process = first_dev.process_index
+
+  # Some devices in multi-slice environments also use slice_index.
+  # getattr is used so it doesn't crash on standard open-source JAX backends.
+  first_slice = getattr(first_dev, "slice_index", getattr(first_dev, "slice_id", 0))
+
+  # Count how many chips belong to this specific physical host
+  devices_on_this_host = sum(
+      1 for d in all_devices
+      if d.process_index == first_process and
+      getattr(d, "slice_index", getattr(d, "slice_id", 0)) == first_slice
+  )
+
+  return devices_on_this_host
 
 
 def chain_callbacks(*funcs):
@@ -127,5 +202,41 @@ def elastic_retry(config, callback_fn=None):
   return elastic_manager.elastic_retry(
       max_retries=config.elastic_max_retries,
       timeout=config.elastic_timeout_seconds,
+      minimum_slice_count=config.elastic_min_slice_count,
       on_elastic_event_callback=effective_callback,
   )
+
+
+def wait_for_checkpoint_on_scale_up(config, checkpoint_manager):
+  """Waits for a checkpoint to finish before interrupting for scale up."""
+  if (
+      config.elastic_enabled
+      and elastic_manager is not None
+      and elastic_manager.new_slice_event.is_set()
+  ):
+    max_logging.log(
+        "Started a checkpoint and a new slice is available. Waiting for current"
+        " checkpoint to finish before interrupting."
+    )
+    if checkpoint_manager is not None:
+      checkpoint_manager.wait_until_finished()
+    max_logging.log("Checkpoint save completed. Interrupting")
+    raise manager.ScaleUpSignalError()
+
+
+def scale_up_signal_error():
+  """Returns the ScaleUpSignalError class."""
+  return manager.ScaleUpSignalError
+
+
+@contextlib.contextmanager
+def maybe_watchdog(enabled: bool, *args, **kwargs):
+  """Applies a watchdog timeout only if elastic training is enabled."""
+  if enabled:
+    with watchdog.watchdog(*args, **kwargs):
+      yield
+  else:
+    # Do nothing, let the step take as long as it needs
+    with contextlib.nullcontext():
+      yield
+
