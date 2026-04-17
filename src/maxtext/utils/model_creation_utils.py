@@ -287,6 +287,8 @@ def create_nnx_model(config, mesh=None, devices=None, model_mode=MODEL_MODE_TRAI
   # avoiding a large intermediate allocation on a single device.
   with nn.logical_axis_rules(config.logical_axis_rules):
     out_shardings = nn.logical_to_mesh_sharding(specs, mesh)
+    print(f"SPECS MLP WO: {specs['decoder']['layers']['mlp']['wo']['kernel']}")
+    print(f"SHARDING MLP WO: {out_shardings['decoder']['layers']['mlp']['wo']['kernel']}")
 
   @partial(jax.jit, out_shardings=out_shardings)
   def create_sharded_state():

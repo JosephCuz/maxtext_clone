@@ -47,6 +47,7 @@ class MultiTokenPredictionLayerTest(unittest.TestCase):
         run_name="multi_token_prediction_layer_test",
         skip_jax_distributed_system=True,
         per_device_batch_size=8,
+        attention="dot_product",
         **extra_args,
     )
     self.rng = jax.random.PRNGKey(42)  # Base RNG for setup
