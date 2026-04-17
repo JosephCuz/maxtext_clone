@@ -1151,6 +1151,18 @@ class Distillation(BaseModel):
   )
   distill_layer_indices: None | list = Field(None, description="Feature indices for feature loss.")
 
+  learn_to_init_mode: bool = Field(False, description="Runs in the learn-to-init mode only")
+
+  distill_weights_copy_map: dict[str, Any] = Field(
+      default_factory=dict,
+      description="Dictionary of copying oroginal teacher weights to the student model.",
+  )
+
+  distill_student_weights_share_map: dict[str, Any] = Field(
+      default_factory=dict,
+      description="Experimental weight sharing map inside the student model for learn-to-init phase",
+  )
+
   # --- Distillation freezing filter --
   student_params_to_update: None | list = Field(
       None,
