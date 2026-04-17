@@ -1153,10 +1153,8 @@ class Distillation(BaseModel):
   )
   distill_layer_indices: None | list = Field(None, description="Feature indices for feature loss.")
 
-  learn_to_init_mode: bool = Field(
-      False, description="Runs in the learn-to-init mode only"
-  )
-  
+  learn_to_init_mode: bool = Field(False, description="Runs in the learn-to-init mode only")
+
   distill_weights_copy_map: dict[str, Any] = Field(
       default_factory=dict,
       description="Dictionary of copying oroginal teacher weights to the student model.",
