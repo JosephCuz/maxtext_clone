@@ -783,7 +783,7 @@ class MemoryMonitorTqdm(tqdm):
     return super().format_meter(n=n, total=total, elapsed=elapsed, postfix=postfix, **extra_kwargs)
 
 
-def load_orbax_checkpoint(config) -> dict:
+def load_orbax_checkpoint(config, custom_path=None) -> dict:
   """Loads a full Orbax checkpoint from disk with unsharded arrays.
 
   Args:
@@ -802,7 +802,8 @@ def load_orbax_checkpoint(config) -> dict:
   )
 
   # Get checkpoint metadata
-  checkpoint_path = epath.Path(config.load_parameters_path)
+  effective_path = custom_path if custom_path else config.load_parameters_path
+  checkpoint_path = epath.Path(effective_path)
   metadata = ckptr.metadata(checkpoint_path)
 
   # Create a mesh with all devices for unsharded restoration
