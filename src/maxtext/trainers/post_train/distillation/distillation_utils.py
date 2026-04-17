@@ -184,17 +184,18 @@ class MaxTextToTunixIterator:
         top_k_indices=batch.get("top_k_indices"),
     )
 
+
 def prepare_student_weights(
     student_model: nnx.Module,
     teacher_model: nnx.Module,
     teacher_weights_copy_map: dict[str, str],
-    student_weights_share_map: dict[str,str],
+    student_weights_share_map: dict[str, str],
 ):
-  """Injects weights from a teacher model into a student model in-place as well as 
+  """Injects weights from a teacher model into a student model in-place as well as
   shares specific pairs of weights insde the student model - might be useful for learn-to-init experiments.
 
   This function iterates through the provided mapping dictionaries and
-  copies the corresponding weights from the teacher. 
+  copies the corresponding weights from the teacher.
 
   It works by matching the graph path of a module in the student to the same
   path in the teacher.
@@ -205,40 +206,40 @@ def prepare_student_weights(
     teacher_weights_copy_map: A dictionary mapping teacher parameter paths (as strings)
       to student parameter paths.
     student_weights_share_map: A dictionary mapping student parameter paths to be shared.
-  """  
+  """
   max_logging.log("Starting teacher weight injection...")
 
   # Get a dictionary view of the teacher graph for efficient lookups
   teacher_graph = {"/".join(map(str, path)): node for path, node in nnx.graph.iter_graph(teacher_model)}
   student_graph = {"/".join(map(str, path)): node for path, node in nnx.graph.iter_graph(student_model)}
-  
 
-  # TODO: tested only in the scanned mode, layer-wise mode might require an update of this 
-  for source_path, dest_path in student_weights_share_map.items():      
+  # TODO: tested only in the scanned mode, layer-wise mode might require an update of this
+  for source_path, dest_path in student_weights_share_map.items():
     source_node = student_graph.get(source_path, None)
     dest_node = student_graph.get(dest_path, None)
     assert source_node is not None, f"Could not find source_node model parameter at path: {source_path}"
     assert dest_node is not None, f"Could not find dest_node model parameter at path: {dest_path}"
-    
+
     assert source_node.value.shape == dest_node.value.shape, (
-          f"Shape mismatch for A sharing between {source_path} and {dest_path}: "
-          f"{source_node.value.shape} vs {dest_node.value.shape}"
-      )
+        f"Shape mismatch for A sharing between {source_path} and {dest_path}: "
+        f"{source_node.value.shape} vs {dest_node.value.shape}"
+    )
     max_logging.info(f"Sharing parameter {source_path} with {dest_path}")
     student_graph[dest_path] = source_node
 
   for teacher_path, student_path in teacher_weights_copy_map.items():
     teacher_node = teacher_graph.get(teacher_path)
-    student_node = student_graph.get(student_path)    
+    student_node = student_graph.get(student_path)
     assert teacher_node is not None, f"Could not find teacher model parameter at path: {teacher_path}"
     assert student_node is not None, f"Could not find student model parameter at path: {student_path}"
     assert (
         student_node.value.shape == teacher_node.value.shape
     ), f"Shape mismatch for {teacher_path}. Teacher: {teacher_node.value.shape}, Student: {student_node.value.shape}"
-    student_node.value = teacher_node.value    
+    student_node.value = teacher_node.value
     max_logging.info(f"Inserted teacher weight parameter {teacher_path} to the student at {student_path}")
-  
+
   max_logging.info("Teacher weight injection complete.")
+
 
 # -----------------------------------------------------------------------------
 # Distillation Strategy
@@ -489,7 +490,7 @@ class MaxTextCheckpointManager(tunix_checkpoint_manager.CheckpointManager):
   def __init__(
       self,
       raw_iterator: Any | None,
-      root_directory: str | None = None,      
+      root_directory: str | None = None,
       student_config: Any | None = None,
       options: checkpoint.CheckpointManagerOptions | None = None,
   ):
@@ -528,7 +529,7 @@ class MaxTextCheckpointManager(tunix_checkpoint_manager.CheckpointManager):
       optimizer=None,
       save_only_lora_params=False,
       force=False,
-      custom_metadata=None,      
+      custom_metadata=None,
   ):
     """Saves the checkpoint including the input pipeline state (if available)."""
     if self._checkpoint_manager is None:
@@ -551,7 +552,7 @@ class MaxTextCheckpointManager(tunix_checkpoint_manager.CheckpointManager):
     }
     # Exclude optimizer state if the flag is set OR if learn_to_init_mode is active.
     exclude_opt = self.student_config.learn_to_init_mode
-    
+
     if optimizer is not None and not exclude_opt:
       optimizer_state = nnx.state(optimizer, nnx.optimizer.OptState)
       cp_save_args["optimizer_state"] = checkpoint.args.PyTreeSave(
@@ -662,7 +663,7 @@ class MaxTextCheckpointManager(tunix_checkpoint_manager.CheckpointManager):
     if optimizer is not None and "optimizer_state" in restored:
       nnx.update(optimizer, restored.optimizer_state)
 
-    #metadata = self._checkpoint_manager.metadata(step)
+    # metadata = self._checkpoint_manager.metadata(step)
     if metadata and hasattr(metadata, "custom_metadata") and metadata.custom_metadata is not None:
       custom_metadata = metadata.custom_metadata
     else:

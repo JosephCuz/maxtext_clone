@@ -49,6 +49,7 @@ from orbax import checkpoint
 from maxtext.configs import pyconfig
 from maxtext.input_pipeline import tokenizer
 from maxtext.input_pipeline import input_pipeline_interface
+from maxtext.models.learn_to_init_layer import apply_lti_model_update
 from maxtext.optimizers import optimizers
 from maxtext.trainers.post_train.distillation import distillation_utils
 from maxtext.utils import max_logging
@@ -586,7 +587,7 @@ def train_distill(
   max_logging.log("Applying logical axis rules for model initialization and training...")
   with mesh, nn_partitioning.axis_rules(student_config.logical_axis_rules):
 
-    # 2. Load Models    
+    # 2. Load Models
     if is_offline:
       max_logging.log("Offline Distillation: Skipping Teacher Model loading.")
       teacher_model = None
@@ -594,13 +595,13 @@ def train_distill(
       max_logging.log(f"Loading Teacher from {teacher_config.load_parameters_path}...")
       _log_config_details(teacher_config, "Teacher")
       teacher_model = get_maxtext_model(teacher_config, mesh)
-      teacher_model.eval()    
-    
+      teacher_model.eval()
+
     max_logging.log(f"Loading Student from {student_config.load_parameters_path}...")
-    _log_config_details(student_config, "Student")    
+    _log_config_details(student_config, "Student")
     student_model = get_maxtext_model(student_config, mesh)
     student_params_to_update = getattr(student_config, "student_params_to_update", [])
-    
+
     def student_freeze_param_fn(path) -> bool:
       path_str = "/".join(str(p) for p in path)
       return not any(template in path_str for template in student_params_to_update)
@@ -686,14 +687,12 @@ def train_distill(
     # Pass both iterators to the trainer
     trainer.train(train_iter, eval_iter)
 
-    
   if student_config.learn_to_init_mode:
     # If learn_to_init_mode is enabled, generate the final weights and update the model structure
     max_logging.log("Learn-to-init mode enabled. Finalizing student model...")
     apply_lti_model_update(student_model, student_config)
 
-                
-  # 9. Final Save (Conditional)  
+  # 9. Final Save (Conditional)
   if student_config.save_checkpoint_on_completion:
     should_save = student_config.steps % student_config.checkpoint_period
 

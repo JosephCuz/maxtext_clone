@@ -447,7 +447,7 @@ class Decoder(nn.Module):
       case DecoderBlockType.DEFAULT:
         return [DecoderLayer]
       case DecoderBlockType.LLAMA2:
-        return [llama2.LlamaDecoderLayerToLinen]                
+        return [llama2.LlamaDecoderLayerToLinen]
       case DecoderBlockType.LLAMA2LTI:
         return [llama2.LlamaLTIDecoderLayerToLinen]
       case DecoderBlockType.MISTRAL:
