@@ -12,47 +12,49 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Converts a MaxText checkpoint to a HuggingFace-compatible model checkpoint.
+"""Converts MaxText checkpoints to HuggingFace-compatible formats.
 
-It is invoked using MaxText's pyconfig, which means you provide a base config
-file and can override parameters on the command line.
+This script supports three operation modes based on the provided paths:
+  1. MERGE: (Provide both load_parameters_path AND lora_input_adapters_path)
+     Merges LoRA weights into the base model and saves as a full 16-bit HF model.
+  2. LORA_ONLY: (Provide ONLY lora_input_adapters_path)
+     Converts MaxText LoRA weights to a standalone HF PEFT adapter (adapter_model.safetensors).
+  3. BASE_ONLY: (Provide ONLY load_parameters_path)
+     Standard conversion of a base MaxText model to HF format.
 
-Key Parameters (to be set in the config file or as command-line overrides):
-  model_name: (Required) The name of the model to convert (e.g., "gemma2-2b").
-              Must be a key in `maxtext.utils.globals.HF_IDS`.
-  load_parameters_path: (Required) Path to the MaxText checkpoint directory
-                        containing the parameter-only checkpoint.
-  base_output_directory: (Optional) The directory where the converted HuggingFace
-                         checkpoint will be saved. Can be a local path, a GCS
-                         path (gs://...), or a HuggingFace Hub repo ID (hf://...).
-                         Defaults to "./mt_output/".
-  scan_layers: (bool) Whether the MaxText model was trained with scanned layers.
-               This must match the training configuration of the checkpoint.
-  weight_dtype: (Optional) It affects the resulting Hugging Face weight dtype.
-                Default value is `float32`. We recommend using `bfloat16`
-                to save memory and speed up conversion.
-
-Optional Flags:
-  --override_model_architecture: If set, overrides the HF model configuration
-                                 with values from the MaxText configuration
-                                 (e.g., num_heads, hidden_size) instead of failing.
-
-Environment Variables:
-  HF_AUTH_TOKEN: (Required) A HuggingFace authentication token. This is needed
-                 to download the correct tokenizer configuration and to upload
-                 the converted model to the HuggingFace Hub if `base_output_directory`
-                 is a Hub repo ID (e.g., "hf://my-user/my-model").
+Key Parameters:
+  model_name: (Required) Name of the model (e.g., "llama3.1-8b").
+  load_parameters_path: Path to the base MaxText checkpoint.
+  lora_input_adapters_path: Path to the LoRA MaxText checkpoint.
+  base_output_directory: Directory where the HF artifacts will be saved.
+  scan_layers: (bool) Must match the training configuration (True/False).
+  weight_dtype: Output dtype, recommended "bfloat16".
 
 Example Usage:
-  To convert a gemma2-2b MaxText checkpoint and save it to a local directory:
-
-  export HF_AUTH_TOKEN="hf_YOUR_TOKEN"
+  # Mode 1: Merge and Convert to Full Model
   python src/maxtext/checkpoint_conversion/to_huggingface.py \
     src/maxtext/configs/base.yml \
-    model_name="gemma2-2b" \
-    load_parameters_path="/path/to/your/maxtext/checkpoint/" \
-    base_output_directory="/path/to/your/output/directory" \
-    scan_layers=False
+    model_name="llama3.1-8b" \
+    load_parameters_path="/path/to/base" \
+    lora_input_adapters_path="/path/to/lora" \
+    base_output_directory="/path/to/merged_model" \
+    weight_dtype="bfloat16"
+
+  # Mode 2: Convert to Standalone PEFT Adapter
+  python src/maxtext/checkpoint_conversion/to_huggingface.py \
+    src/maxtext/configs/base.yml \
+    model_name="llama3.1-8b" \
+    load_parameters_path="" \
+    lora_input_adapters_path="/path/to/lora" \
+    base_output_directory="/path/to/adapter"
+
+  # Mode 3: Convert Base Model only
+  python src/maxtext/checkpoint_conversion/to_huggingface.py \
+    src/maxtext/configs/base.yml \
+    model_name="llama3.1-8b" \
+    load_parameters_path="/path/to/base" \
+    lora_input_adapters_path="" \
+    base_output_directory="/path/to/hf_base"
 
   Note: Other parameters in base.yml (like per_device_batch_size, max_target_length, etc.)
   are used to initialize the model structure and should be consistent with the
@@ -63,7 +65,11 @@ import jax
 import os
 from typing import Sequence
 import time
-
+import copy
+import numpy as np
+from maxtext.configs import pyconfig
+import json
+from safetensors.numpy import save_file
 from transformers import AutoTokenizer, AutoProcessor
 
 from absl import app
@@ -238,7 +244,7 @@ def main(argv: Sequence[str]) -> None:
   Args:
     argv: Command-line arguments, which are parsed by `pyconfig`.
   """
-  # Initialize maxtext config
+  # --- 1. Initialization and System Checks ---
   config = pyconfig.initialize(argv)
   assert (
       config.load_full_state_path == ""
@@ -246,89 +252,132 @@ def main(argv: Sequence[str]) -> None:
   max_utils.print_system_information()
   overall_start = time.time()
 
-  # Load Maxtext checkpoint using Orbax to get full parameter dict
-  max_logging.log(f"\nLoading Orbax checkpoint from: {config.load_parameters_path}")
-  start = time.time()
-  checkpoint_dict = load_orbax_checkpoint(config)
-  max_logging.log(f"Elapse for checkpoint load: {(time.time() - start) / 60:.2f} min")
+  # --- 2. Determine Mode based on provided paths ---
+  base_path = getattr(config, "load_parameters_path", "")
+  lora_path = getattr(config, "lora_input_adapters_path", "")
+  has_base = len(str(base_path).strip()) > 0
+  has_lora = len(str(lora_path).strip()) > 0
 
-  # Define output directory
-  if not config.base_output_directory:
-    output_directory = f"tmp/{config.run_name}"
-  else:
-    output_directory = config.base_output_directory
+  if has_base and has_lora: mode = "MERGE"
+  elif has_lora: mode = "LORA_ONLY"
+  elif has_base: mode = "BASE_ONLY"
+  else: raise ValueError("Need to provide load_parameters_path or lora_input_adapters_path")
+  max_logging.log(f"Execute Mode: {mode}")
 
-  # 1. Get HuggingFace Model Configuration
+  # --- 3. Load Weights ---
+  maxtext_state_dict = {}
+  if has_base:
+      max_logging.log(f"Loading Base: {base_path}")
+      maxtext_state_dict = detect_and_extract_checkpoint(load_orbax_checkpoint(config))
+
+  detected_r = 16
+  if has_lora:
+      max_logging.log(f"Loading LoRA: {lora_path}")
+      lora_checkpoint_raw = load_orbax_checkpoint(config, custom_path=lora_path)
+      lora_params = detect_and_extract_checkpoint(lora_checkpoint_raw)
+      
+      # Auto-detect Rank (r) from lora_a shape
+      for k, v in lora_params.items():
+          if k.endswith("lora_a"):
+              val = np.array(v["value"]) if isinstance(v, dict) else np.array(v)
+              detected_r = val.shape[-1]
+              max_logging.log(f"Auto-detected LoRA Rank (r): {detected_r}")
+              break
+
+      if mode == "MERGE":
+          # Execute Flattened Merge Logic (W + deltaW)
+          def merge_logic(base_dict, lora_dict):
+              for lora_key, a_val in lora_dict.items():
+                  if lora_key.endswith("-kernel_lora_a"):
+                      base_key = lora_key.replace("-kernel_lora_a", "-kernel")
+                      lora_b_key = lora_key.replace("-kernel_lora_a", "-kernel_lora_b")
+                      if base_key in base_dict:
+                          wa = np.array(a_val["value"]) if isinstance(a_val, dict) else np.array(a_val)
+                          wb = np.array(lora_dict[lora_b_key]["value"]) if isinstance(lora_dict[lora_b_key], dict) else np.array(lora_dict[lora_b_key])
+                          base_node = base_dict[base_key]
+                          base_w = np.array(base_node["value"]) if isinstance(base_node, dict) else np.array(base_node)
+                          
+                          scaling = getattr(config, "lora_alpha", detected_r * 2) / detected_r
+                          wa_f32, wb_f32 = wa.astype(np.float32), wb.astype(np.float32)
+                          if wa.ndim == 3:
+                              delta_w = np.einsum('ihr,rho->ioh', wa_f32, wb_f32)
+                              # Handle Scanned Layer shape permutations
+                              if base_w.shape != delta_w.shape: 
+                                  if base_w.shape == (wa.shape[1], wa.shape[0], wb.shape[2]): delta_w = delta_w.transpose(2, 0, 1)
+                                  elif base_w.shape == (wa.shape[0], wa.shape[1], wb.shape[2]): delta_w = delta_w.transpose(0, 2, 1)
+                                  else: delta_w = delta_w.reshape(base_w.shape)
+                          else: delta_w = wa_f32 @ wb_f32
+
+                          final_w = (base_w.astype(np.float32) + (scaling * delta_w)).astype(wa.dtype)
+                          if isinstance(base_dict[base_key], dict): base_dict[base_key]["value"] = final_w
+                          else: base_dict[base_key] = final_w
+                          max_logging.log(f"✅ Merged: {base_key}")
+          merge_logic(maxtext_state_dict, lora_params)
+
+  # --- 4. Mapping and Transformation ---
+  output_directory = config.base_output_directory or f"tmp/{config.run_name}"
   model_key = config.model_name
-  if model_key not in HF_IDS:
-    raise ValueError(f"Unsupported model name: {config.model_name}. Supported models are: {list(HF_IDS.keys())}")
   hf_config_obj = HF_MODEL_CONFIGS[model_key]
-
-  # Validate architecture consistency (raising ValueError on mismatch) or override HF config if specified.
-  _validate_or_update_architecture(hf_config_obj, config, override=FLAGS.override_model_architecture)
-
-  # 2. Load Tokenizer
-  if model_key not in HF_IDS:
-    raise ValueError(f"HF Tokenizer ID not found for model key: {model_key}")
-  hf_token = config.hf_access_token
   hf_tokenizer_id = HF_IDS[model_key]
-  tokenizer = AutoTokenizer.from_pretrained(hf_tokenizer_id, token=hf_token)
-
-  # For multi-modal case:
-  processor = AutoProcessor.from_pretrained(hf_tokenizer_id, token=hf_token) if config.use_multimodal else None
-
-  # 3. Get parameter mappings
+  tokenizer = AutoTokenizer.from_pretrained(hf_tokenizer_id, token=config.hf_access_token)
+  processor = AutoProcessor.from_pretrained(hf_tokenizer_id, token=config.hf_access_token) if config.use_multimodal else None
+  
   mappings = _get_model_mappings(model_key, config.scan_layers, hf_config_obj.to_dict(), config)
   param_map = mappings["param_mapping"]
-  shape_map = mappings["shape_mapping"]  # HF target shapes
-  hook_fn_map = mappings["hook_fn_mapping"]
 
-  # 4. Extract and transform weights for Linen/NNX-SFT/NNX-RL checkpoints
-  maxtext_state_dict = detect_and_extract_checkpoint(checkpoint_dict)
+  transformed_hf_weights = {}
+  found_hf_modules = set()
 
-  # Validate that checkpoint keys match the parameter mapping
-  filtered_map_keys = validate_and_filter_param_map_keys(param_map.keys(), maxtext_state_dict.keys())
+  if mode == "LORA_ONLY":
+      # PEFT-specific conversion logic.
+      max_logging.log("🚀 Running PEFT-specific conversion...")
+      for mt_key, content in lora_params.items():
+          if mt_key.endswith("-kernel_lora_a"):
+              lora_b_key = mt_key.replace("-kernel_lora_a", "-kernel_lora_b")
+              lookup_key = mt_key.replace("-kernel_lora_a", "-kernel")
+              if lookup_key in param_map:
+                  wa = np.array(content["value"]) if isinstance(content, dict) else np.array(content)
+                  wb = np.array(lora_params[lora_b_key]["value"]) if isinstance(lora_params[lora_b_key], dict) else np.array(lora_params[lora_b_key])
+                  hf_paths = param_map[lookup_key]
+                  if not isinstance(hf_paths, list): hf_paths = [hf_paths]
 
-  # Iterate through the parameter map to transform and collect weights.
-  # This loop handles both simple 1-to-1 mappings and complex N-to-1 mappings
-  # (where multiple MaxText weights are combined into a single HF weight).
-  max_logging.log("\nProccessing weight...")
-  start = time.time()
-  processed_params_list = []
+                  for i in range(min(wa.shape[1] if wa.ndim > 1 else 1, len(hf_paths))):
+                      name = hf_paths[i].replace(".weight", "")
+                      found_hf_modules.add(hf_paths[i].split(".")[-2])
+                      if wa.ndim == 3:
+                          transformed_hf_weights[f"base_model.model.{name}.lora_A.weight"] = wa[:, i, :].T
+                          transformed_hf_weights[f"base_model.model.{name}.lora_B.weight"] = wb[:, i, :].T
+                      else:
+                          transformed_hf_weights[f"base_model.model.{name}.lora_A.weight"] = wa.T
+                          transformed_hf_weights[f"base_model.model.{name}.lora_B.weight"] = wb.T
+                  max_logging.log(f"✅ Mapped LoRA: {lookup_key}")
+  else:
+      # Mode 1 & 3: Standard Full-Weight transformation pipeline
+      _validate_or_update_architecture(hf_config_obj, config, override=FLAGS.override_model_architecture)
+      filtered_keys = validate_and_filter_param_map_keys(param_map.keys(), maxtext_state_dict.keys())
+      processed_list = []
+      for key in MemoryMonitorTqdm(filtered_keys, total=len(filtered_keys)):
+          weight = [maxtext_state_dict[k] for k in key] if isinstance(key, tuple) else maxtext_state_dict[key]
+          processed_list.extend(process_maxtext_param(key, weight, param_map, mappings["hook_fn_mapping"], mappings["shape_mapping"], config))
+      transformed_hf_weights = dict(processed_list)
 
-  for key in MemoryMonitorTqdm(filtered_map_keys, total=len(filtered_map_keys), leave=True):
-    if isinstance(key, tuple):
-      # if key is tuple of param names, weight is list of param weights
-      weight = [maxtext_state_dict[subkey] for subkey in key]
-    else:
-      # if key is single param name, weight is single param weight
-      weight = maxtext_state_dict[key]
+  # --- 5. Saving ---
+  max_logging.log(f"\nSaving to {output_directory}...")
+  os.makedirs(output_directory, exist_ok=True)
+  if mode == "LORA_ONLY":
+      save_file(transformed_hf_weights, os.path.join(output_directory, "adapter_model.safetensors"))
+      adapter_config = {
+          "base_model_name_or_path": hf_tokenizer_id,
+          "peft_type": "LORA", "task_type": "CAUSAL_LM",
+          "r": int(detected_r), "lora_alpha": int(getattr(config, "lora_alpha", detected_r * 2)),
+          "target_modules": list(found_hf_modules), "lora_dropout": 0.0, "bias": "none", "inference_mode": True,
+      }
+      with open(os.path.join(output_directory, "adapter_config.json"), "w") as f: json.dump(adapter_config, f, indent=4)
+      tokenizer.save_pretrained(output_directory)
+  else:
+      save_model_files(weight_arrays=transformed_hf_weights, config=hf_config_obj, tokenizer=tokenizer, processor=processor, output_dir=output_directory)
 
-    processed_params = process_maxtext_param(key, weight, param_map, hook_fn_map, shape_map, config)
-    processed_params_list.extend(processed_params)
-
-  max_logging.log(f"Weight dtype after transform: {type(processed_params[0][1].dtype)}")
-
-  transformed_hf_weights = dict(processed_params_list)
-  max_logging.log(f"Elapse for transform: {(time.time() - start) / 60:.2f} min")
-
-  # 5. Save in HuggingFace Format
-  if not transformed_hf_weights:
-    print("Error: No weights were transformed. Check mappings and parameter paths.")
-    return
-
-  max_logging.log("\nSaving HuggingFace model...")
-  start = time.time()
-  save_model_files(
-      weight_arrays=transformed_hf_weights,
-      config=hf_config_obj,
-      tokenizer=tokenizer,
-      processor=processor,
-      output_dir=output_directory,
-  )
-  max_logging.log(f"✅ MaxText model successfully saved in HuggingFace format at {output_directory}")
-  max_logging.log(f"Elapse for save: {(time.time() - start) / 60:.2f} min")
-  max_logging.log(f"Overall Elapse: {(time.time() - overall_start) / 60:.2f} min")
+  max_logging.log(f"✅ Conversion Complete! Overall Elapse: {(time.time() - overall_start) / 60:.2f} min")
   print_peak_memory()
 
 
