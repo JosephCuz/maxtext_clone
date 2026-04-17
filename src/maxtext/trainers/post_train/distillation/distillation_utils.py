@@ -52,6 +52,8 @@ class DistillationForwardOutput:
   logits: jax.Array
   #: out_projection_activations
   out_projection_activations: jax.Array | None = None
+  #: moe load balance loss
+  moe_lb_loss: jax.Array | None = None
 
 
 @flax.struct.dataclass(frozen=True)
@@ -373,6 +375,11 @@ class CombinedDistillationStrategy(DistillationStrategy):
 
     total_loss = base_logit_loss + feature_loss
 
+    moe_lb_loss = jnp.array(0.0)
+    if student_output.moe_lb_loss is not None:
+      moe_lb_loss = student_output.moe_lb_loss
+      total_loss += moe_lb_loss
+
     # 4. Return Loss AND Metrics
     metrics = {
         "distill/soft_loss": soft_loss,
@@ -380,6 +387,7 @@ class CombinedDistillationStrategy(DistillationStrategy):
         "distill/kl_div": jnp.mean(kl_div, where=mean_mask),
         "distill/teacher_loss": teacher_hard_loss,
         "distill/out_proj_feature_loss": feature_loss,
+        "distill/moe_lb_loss": moe_lb_loss,
         "distill/total_loss": total_loss,
         "distill/temperature": self.temperature,
         "distill/alpha": self.alpha,
